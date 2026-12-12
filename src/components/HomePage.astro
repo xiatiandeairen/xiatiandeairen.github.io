@@ -1,0 +1,131 @@
+---
+import { getCollection } from 'astro:content';
+import '../styles/home.css';
+import { home } from '../copy/home.js';
+import { LINKS, SITE } from '../data/site.js';
+import Base from '../layouts/Base.astro';
+import { MAX, sharedBars } from '../lib/builds.js';
+import { robot } from '../lib/sprites.js';
+import BuildLab from './BuildLab.astro';
+import Robot from './Robot.astro';
+import Story from './Story.astro';
+import Tool from './Tool.astro';
+import Upstream from './Upstream.astro';
+
+const { lang } = Astro.props as { lang: 'zh' | 'en' };
+const copy = home[lang];
+const { tools, writing, end } = copy;
+const posts = (await getCollection('posts')).sort((a, b) => +b.data.date - +a.data.date);
+const [latest, ...earlier] = posts;
+
+// What the toys need at run time.
+const toys = { quay: tools.quay, verify: tools.verify, copy: tools.copy, hovered: writing.say[1] };
+const rules = [
+  ['skill/means-structure', 'pass'],
+  ['skill/links-intact', 'pass'],
+  ['skill/matches-help', 'pass'],
+  ['regress/skill-scenarios', 'skip'],
+] as const;
+---
+
+<Base title={copy.title} description={copy.description} lang={lang} card={`/cards/home${lang === 'en' ? '-en' : ''}.png`} translations={{ zh: SITE.zh.home, en: SITE.en.home }}>
+  {/* Before the first paint, so the page never switches from stills to film in front of the reader. */}
+  <script is:inline slot="head">
+    if ('WebGL2RenderingContext' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const { classList } = document.documentElement;
+      classList.add('live');
+      addEventListener('load', () => classList.contains('ready') || classList.remove('live'));
+    }
+  </script>
+
+  <nav class="top-nav">
+    <div class="wrap">
+      <a href={SITE[lang].home}>{SITE[lang].name}</a>
+      <div>
+        <a href="#tools">{copy.nav.tools}</a>
+        <a href="#upstream">{copy.nav.upstream}</a>
+        <a href="#writing">{copy.nav.writing}</a>
+        <a href={copy.nav.otherHref} hreflang={lang === 'zh' ? 'en' : 'zh'}>{copy.nav.other}</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <Story copy={copy} lang={lang} />
+
+    <section id="tools" class="band">
+      <div class="wrap">
+        <div class="head">
+          <h2>{tools.heading[0]}<br />{tools.heading[1]}</h2>
+          <div><Robot says={tools.say} /><p class="lede">{tools.lede}</p></div>
+        </div>
+
+        <Tool name="agent-build" text={tools.build.text} copy={tools.copy.idle} install="cargo install --git https://github.com/xiatiandeairen/agent-build --locked agent-build">
+          <BuildLab lang={lang} />
+          <p class="note">{tools.build.note}</p>
+        </Tool>
+
+        <Tool id="quay" name="agent-quay" text={tools.quay.text} copy={tools.copy.idle} install="brew install xiatiandeairen/tap/aq">
+          <div class="dock">
+            {tools.quay.devices.map((name) => <div class="device"><span>{name}</span><span>{tools.quay.free}</span></div>)}
+          </div>
+          <div class="queue" aria-live="polite">
+            <span class="first"><span class="says">{tools.quay.says.idle}</span><Fragment set:html={robot(36)} /></span>
+          </div>
+          <div class="actions needs-js">
+            <button class="button solid" data-send="1">{tools.quay.one}</button>
+            <button class="button" data-send="6">{tools.quay.six}</button>
+          </div>
+          <p class="note">{tools.quay.note}</p>
+        </Tool>
+
+        <Tool id="verify" name="agent-verify" text={tools.verify.text} copy={tools.copy.idle} install="git clone https://github.com/xiatiandeairen/agent-verify && cd agent-verify && cargo install --path cli">
+          <ul class="rules mono">
+            {rules.map(([rule, state]) => <li><span>{rule}</span><span class={state}>{tools.verify.states[state]}</span></li>)}
+          </ul>
+          <div class="verdict">
+            <div class="outcome" aria-live="polite"><strong>{tools.verify.start[0]}</strong><span>{tools.verify.start[1]}</span></div>
+            <Robot id="verify-robot" says={tools.verify.start[2]} />
+          </div>
+          <div class="actions needs-js">
+            <button class="button solid mono" data-end>av end</button>
+            <button class="button mono" data-review>av review</button>
+          </div>
+          <p class="note">{tools.verify.note}</p>
+        </Tool>
+      </div>
+    </section>
+
+    <Upstream copy={copy.upstream} lang={lang} />
+
+    <section id="writing" class="band">
+      <div class="wrap">
+        <a class="feature" href={`/posts/${latest.id}/`} hreflang="zh">
+          <div><h2 lang="zh-CN">{latest.data.title}</h2><p lang="zh-CN">{latest.data.summary}</p></div>
+          <div>
+            <Robot id="writing-robot" says={writing.say[0]} />
+            <div class="cover" aria-hidden="true">{sharedBars(MAX).map((bar) => <i style={`--start:${bar.start}%;--width:${bar.width}%`} />)}</div>
+          </div>
+        </a>
+        {earlier.map((post) => <p class="shelf"><a href={`/posts/${post.id}/`} hreflang="zh">{post.data.title}</a></p>)}
+        <p class="shelf"><span>{writing.note}</span><a href="/archive/" hreflang="zh">{writing.archive}</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="end">
+    <div class="wrap">
+      <h2>{end.heading[0]}<br />{end.heading[1]}</h2>
+      <a class="mail" href={`mailto:${LINKS.mail}`}>{LINKS.mail}</a>
+      <div class="links">
+        <a href={LINKS.github}>GitHub</a><a href={LINKS.x}>X</a><a href={LINKS.linkedin}>LinkedIn</a><a href={LINKS.juejin}>{end.juejin}</a><a href="/rss.xml">RSS</a><a href={LINKS.source}>{end.source}</a>
+        <span>{end.who}</span>
+      </div>
+      <span class="says">{end.say}</span>
+    </div>
+    <div class="march" aria-hidden="true" set:html={robot(64).repeat(24)} />
+  </footer>
+
+  <script type="application/json" id="page-copy" is:inline set:html={JSON.stringify(toys)} />
+  <script>import '../scripts/home.js';</script>
+</Base>

@@ -1,0 +1,19 @@
+---
+import Robot from '../components/Robot.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="404" description="这一页不在了">
+  <main class="wrap">
+    <Robot says="这页不归我管" width={96} />
+    <h1 class="mono">404</h1>
+    <p>这一页不在了。原来的 library、标签和搜索都已下线，4 月的旧文在<a href="/archive/">归档</a>里。</p>
+    <p lang="en">This page is gone. The old library, tags and search have been retired.</p>
+    <p><a class="button solid" href="/">回首页</a> <a class="button" href="/en/" lang="en">Home in English</a></p>
+  </main>
+</Base>
+
+<style>
+  main { display: grid; align-content: center; gap: 20px; min-height: 100svh; padding-block: 48px; }
+  h1 { font-size: clamp(90px, 20vw, 260px); line-height: 0.9; letter-spacing: -0.07em; font-weight: 500; color: var(--acc); }
+</style>

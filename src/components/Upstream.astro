@@ -1,0 +1,41 @@
+---
+import type { home } from '../copy/home.js';
+import { FIXES } from '../data/fixes.js';
+import prs from '../data/prs.json';
+import Robot from './Robot.astro';
+
+const { copy, lang } = Astro.props as { copy: (typeof home)['zh']['upstream']; lang: 'zh' | 'en' };
+const repos = new Set(prs.map((pr) => pr.repo)).size;
+const kind = (line: string) => (line.startsWith('+') ? 'added' : 'removed');
+---
+
+<section id="upstream" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>{copy.heading[0]}<br />{copy.heading[1]}</h2>
+      <p class="lede">{copy.lede(prs.length, repos)}</p>
+    </div>
+    <div class="fixes">
+      <div class="picker">
+        {FIXES.map((fix, i) => <button class="needs-js" aria-pressed={i === 0 ? 'true' : 'false'}>{fix.repo}</button>)}
+        <details>
+          <summary>{copy.all(prs.length)}</summary>
+          <ul>
+            {prs.map((pr) => (
+              <li><a href={pr.url}>{pr.title}</a><small>{pr.repo} #{pr.number}</small></li>
+            ))}
+          </ul>
+        </details>
+      </div>
+      <div class="shown">
+        {FIXES.map((fix, i) => (
+          <article class:list={['fix', i === 0 && 'on']}>
+            <Robot says={fix[lang].say} />
+            <p>{fix[lang].why}</p>
+            <pre><span class="file"><a href={`https://github.com/${fix.repo}/pull/${fix.number}`}>#{fix.number}</a> {fix.file}</span>{fix.diff.split('\n').map((line) => <span class={kind(line)}>{line}</span>)}</pre>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

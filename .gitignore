@@ -1,48 +1,4 @@
-# Dependencies
 node_modules/
-.pnpm-store/
-
-# Build output
 dist/
 .astro/
-
-# Environment
-.env
-.env.*
-
-# OS
 .DS_Store
-Thumbs.db
-
-# IDE
-.vscode/
-.idea/
-
-# Astro
-public/*
-!public/search-index.json
-!public/giscus-light.css
-!public/giscus-dark.css
-!public/site-runtime.js
-!public/og-default.svg
-!public/robots.txt
-# OG images are generated at build time
-public/og/
-
-# Sprint (temporary session data)
-.sprint/
-
-# Content-quality benchmark runs (contain generated articles + judge outputs)
-benchmark/runs/
-
-# Design archive preview (populated by scripts/view-design.sh, never committed)
-src/pages/preview/
-.playwright-mcp/
-
-# Dev scratch (screenshots, MCP local config, Claude local state)
-/*.png
-.claude/
-.mcp.json
-.playwright-mcp/
-home-v*.png
-book-*.png

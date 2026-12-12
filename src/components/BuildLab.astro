@@ -1,0 +1,76 @@
+---
+// The measurement behind agent-build, to drag. Used on the home page and in the article; works as a still chart without JS.
+import { home } from '../copy/home.js';
+import { average, MAX, plain, plainBars, seconds, sharedBars } from '../lib/builds.js';
+import Robot from './Robot.astro';
+
+const { lang = 'zh' } = Astro.props as { lang?: 'zh' | 'en' };
+const copy = home[lang].lab;
+const sides = [
+  { name: 'plain', label: copy.plain, value: plain[MAX], bars: plainBars(MAX) },
+  { name: 'shared', label: copy.shared, value: average(MAX), bars: sharedBars(MAX) },
+];
+---
+
+<build-lab data-says={JSON.stringify(copy.says)}>
+  <div class="control">
+    <label for="agents">{copy.agents} <b class="mono">{MAX}</b></label>
+    <input class="needs-js" id="agents" type="range" min="1" max={MAX} value={MAX} />
+  </div>
+  <div class="sides">
+    {sides.map(({ name, label, value, bars }) => (
+      <div class={name}>
+        <strong>{seconds(value)}s</strong>
+        <small>{label}</small>
+        <div class="bars">{bars.map((bar) => <i style={`margin-left:${bar.start}%;width:${bar.width}%`} />)}</div>
+      </div>
+    ))}
+  </div>
+  <Robot id="lab-robot" says={copy.says[MAX - 1]} />
+</build-lab>
+
+<style>
+  build-lab { display: block; }
+  .control { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
+  .control b { font-size: 22px; font-weight: 500; }
+  .control input { flex: 1 1 200px; height: 44px; accent-color: var(--acc); }
+  .sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 48px); margin: 20px 0 28px; }
+  strong { display: block; font: 500 clamp(34px, 4.6vw, 60px)/1.1 var(--mono); letter-spacing: -0.06em; }
+  small { font-size: 14px; color: var(--sub); }
+  .shared strong { color: var(--acc); }
+  .bars { display: grid; gap: 7px; margin-top: 16px; }
+  .bars i { display: block; height: 13px; border-radius: 2px; background: var(--quiet); transition: width 0.5s var(--glide), margin-left 0.5s var(--glide), opacity 0.25s; }
+  .shared .bars i { background: var(--acc); }
+</style>
+
+<script>
+  import { average, plain, plainBars, seconds, sharedBars } from '../lib/builds.js';
+  import { say } from '../scripts/say.js';
+
+  customElements.define(
+    'build-lab',
+    class extends HTMLElement {
+      connectedCallback() {
+        const slider = this.querySelector('input')!;
+        const says = JSON.parse(this.dataset.says!);
+        slider.addEventListener('input', () => {
+          const n = Number(slider.value);
+          this.querySelector('b')!.textContent = String(n);
+          this.show('plain', plain[n], plainBars(n));
+          this.show('shared', average(n), sharedBars(n));
+          say('lab-robot', says[n - 1]);
+        });
+      }
+
+      show(side: string, value: number, bars: { start: number; width: number }[]) {
+        this.querySelector(`.${side} strong`)!.textContent = `${seconds(value)}s`;
+        this.querySelectorAll<HTMLElement>(`.${side} i`).forEach((bar, i) => {
+          const { start, width } = bars[i] ?? { start: 0, width: 0 };
+          bar.style.marginLeft = `${start}%`;
+          bar.style.width = `${width}%`;
+          bar.style.opacity = bars[i] ? '1' : '0';
+        });
+      }
+    },
+  );
+</script>

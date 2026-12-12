@@ -1,0 +1,57 @@
+---
+// Reading pages. `loud` is the treatment for real articles: red masthead, and six robots that light up as you read.
+import '../styles/article.css';
+import Robot from '../components/Robot.astro';
+import { LINKS, SITE } from '../data/site.js';
+import { robot } from '../lib/sprites.js';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  by?: string;
+  card?: string;
+  loud?: boolean;
+  says: string;
+  back?: { href: string; text: string };
+}
+const { title, description, by, card, loud = false, says, back = { href: '/#writing', text: '文章' } } = Astro.props;
+---
+
+<Base title={`${title}｜${SITE.zh.name}`} description={description} card={card} article>
+  <header class:list={['masthead', loud && 'loud']}>
+    <div class="wrap">
+      <nav><a href="/">{SITE.zh.name}</a><a href={back.href}>{back.text}</a></nav>
+      <h1>{title}</h1>
+      <p class="by">{by}</p>
+    </div>
+  </header>
+  {loud && (
+    <div class="progress needs-js" aria-hidden="true">
+      <div class="wrap"><Fragment set:html={robot(24).repeat(6)} /><span class="here"></span></div>
+    </div>
+  )}
+  <main class="wrap prose"><slot /></main>
+  <footer class="wrap sign">
+    <Robot says={says} />
+    <p>我写 iOS 和 Rust，给 AI agent 造工具，都在 <a href={LINKS.github}>GitHub</a> 上开源。新文章可以用 <a href="/rss.xml">RSS</a> 订阅。</p>
+    <a class="button" href="/">回首页看它们干活</a>
+  </footer>
+</Base>
+
+<script>
+  const main = document.querySelector('main')!;
+  const robots = document.querySelectorAll('.progress .bot');
+  const here = document.querySelector('.here');
+  const headings = [...main.querySelectorAll('h2')];
+  const update = () => {
+    const { top, height } = main.getBoundingClientRect();
+    const read = (innerHeight * 0.6 - top) / height;
+    robots.forEach((bot, i) => bot.classList.toggle('on', read >= (i + 1) / robots.length - 0.02));
+    here!.textContent = headings.findLast((h) => h.getBoundingClientRect().top < innerHeight / 2)?.textContent ?? '';
+  };
+  if (here) {
+    addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>

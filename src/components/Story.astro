@@ -1,0 +1,47 @@
+---
+// The opening. This HTML is complete on its own: five captioned stills with what everybody says.
+// When the browser can play the voxel version, src/story takes over the same copy.
+import type { home } from '../copy/home.js';
+
+const { copy, lang } = Astro.props as { copy: (typeof home)['zh']; lang: 'zh' | 'en' };
+const stills = import.meta.glob<{ default: ImageMetadata }>('../assets/stills/*.webp', { eager: true });
+const still = (scene: number, theme: string) => stills[`../assets/stills/${lang}-${scene}-${theme}.webp`]?.default;
+const textOf = (line: string | { boss: string }) => (typeof line === 'string' ? line : line.boss);
+---
+
+<div id="story">
+  <div id="speech" aria-hidden="true"></div>
+  <canvas role="img" aria-label={copy.canvas}></canvas>
+  <div class="scenes">
+    {copy.scenes.map((scene, i) => {
+      const [light, dark] = [still(i, 'light'), still(i, 'dark')];
+      const Heading = i === 0 ? 'h1' : 'h2';
+      return (
+        <section class="scene" data-scene={i}>
+          <Heading class="hidden-text">{scene.title.join(' ')}</Heading>
+          {light && dark && (
+            <picture>
+              <source srcset={dark.src} media="(prefers-color-scheme: dark)" />
+              <img src={light.src} width={light.width} height={light.height} alt={copy.still(scene.title.join(' '))} loading="lazy" decoding="async" />
+            </picture>
+          )}
+          <div class="panel">
+            <div class="lines">
+              {scene.lines.map((line) => <span class:list={['says', typeof line !== 'string' && 'boss']}>{textOf(line)}</span>)}
+            </div>
+            {i === 0 && <p class="told">{copy.intro}</p>}
+            <p class="told">{scene.subtitles.map((s) => s.text).join(lang === 'zh' ? '' : ' ')}</p>
+          </div>
+        </section>
+      );
+    })}
+  </div>
+  <div class="subtitle" aria-hidden="true"><p id="subtitle"></p></div>
+  <div class="hud mono" aria-hidden="true">
+    <div class="wrap">
+      <span><span id="voxels">0</span> {copy.hud.voxels} · <span id="fps">60</span> fps · {copy.hud.renderer}</span>
+      <span class="hint">{copy.hud.hint}</span>
+    </div>
+  </div>
+  <script type="application/json" id="story-copy" is:inline set:html={JSON.stringify({ scenes: copy.scenes, yells: copy.yells })} />
+</div>

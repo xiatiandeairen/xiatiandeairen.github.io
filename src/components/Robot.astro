@@ -1,0 +1,14 @@
+---
+import { robot } from '../lib/sprites.js';
+
+interface Props {
+  says?: string;
+  width?: number;
+  /** Lets a script change what it says: `say(id, text)`. */
+  id?: string;
+  class?: string;
+}
+const { says, width = 48, id, class: extra } = Astro.props;
+---
+
+<div class:list={['robot', extra]} id={id}>{says && <span class="says">{says}</span>}<Fragment set:html={robot(width)} /></div>

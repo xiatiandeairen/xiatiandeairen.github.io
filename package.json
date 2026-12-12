@@ -1,37 +1,21 @@
 {
-  "name": "tech-notes-site",
-  "version": "0.1.0",
+  "name": "xiatiandeairen.github.io",
   "type": "module",
   "private": true,
+  "packageManager": "pnpm@11.10.0",
   "scripts": {
     "dev": "astro dev",
-    "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "design:view": "./scripts/view-design.sh",
-    "lint:unused-css": "./scripts/lint-unused-css.sh",
-    "lint:unused-components": "./scripts/lint-unused-components.sh",
-    "lint:unused": "./scripts/lint-unused-css.sh && ./scripts/lint-unused-components.sh",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "prs": "node scripts/fetch-prs.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "^4.3.2",
-    "@astrojs/sitemap": "3.2.1",
-    "@astrojs/tailwind": "^5.1.5",
-    "astro": "^4.16.19",
-    "astro-og-canvas": "0.11.0",
-    "canvaskit-wasm": "^0.41.1",
-    "gray-matter": "^4.0.3",
-    "marked": "^12.0.2",
-    "zod": "^3.25.76"
-  },
-  "devDependencies": {
-    "@tailwindcss/typography": "^0.5.19",
-    "@types/node": "^22.19.17",
-    "tailwindcss": "^3.4.19",
-    "typescript": "^5.9.3",
-    "vitest": "^2.1.9"
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "astro": "^7.5.0"
   }
 }

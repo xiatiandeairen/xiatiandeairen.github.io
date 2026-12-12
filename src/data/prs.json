@@ -1,0 +1,51 @@
+[
+  {
+    "repo": "callstack/agent-device",
+    "number": 4699,
+    "title": "fix(find): reject ambiguous find get text and get attrs",
+    "url": "https://github.com/callstack/agent-device/pull/4699",
+    "mergedAt": "2026-12-07T09:35:23Z"
+  },
+  {
+    "repo": "swiftlang/swift-build",
+    "number": 2000,
+    "title": "Pass -include-spi-symbols to swiftc when DOCC_EXTRACT_SPI_DOCUMENTATION is set",
+    "url": "https://github.com/swiftlang/swift-build/pull/2000",
+    "mergedAt": "2026-11-21T18:18:45Z"
+  },
+  {
+    "repo": "mozilla/uniffi-rs",
+    "number": 3079,
+    "title": "Fix Swift futures test deadlock under Swift 6 language mode",
+    "url": "https://github.com/mozilla/uniffi-rs/pull/3079",
+    "mergedAt": "2026-11-19T14:36:13Z"
+  },
+  {
+    "repo": "callstack/agent-device",
+    "number": 4696,
+    "title": "fix(ios): fail fast when a session's simulator no longer exists",
+    "url": "https://github.com/callstack/agent-device/pull/4696",
+    "mergedAt": "2026-11-19T08:57:31Z"
+  },
+  {
+    "repo": "callstack/agent-device",
+    "number": 4695,
+    "title": "fix(logs): disclose the physical iOS device app relaunch on logs start",
+    "url": "https://github.com/callstack/agent-device/pull/4695",
+    "mergedAt": "2026-11-19T08:57:20Z"
+  },
+  {
+    "repo": "callstack/agent-device",
+    "number": 4698,
+    "title": "fix(refs): refuse reads of refs a partial frame did not issue",
+    "url": "https://github.com/callstack/agent-device/pull/4698",
+    "mergedAt": "2026-11-18T15:21:47Z"
+  },
+  {
+    "repo": "alichtman/shallow-backup",
+    "number": 350,
+    "title": "feat: support user defined config path",
+    "url": "https://github.com/alichtman/shallow-backup/pull/350",
+    "mergedAt": "2025-02-13T18:32:46Z"
+  }
+]

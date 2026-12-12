@@ -1,0 +1,56 @@
+.masthead nav { display: flex; justify-content: space-between; padding-block: 22px; font-size: 15px; }
+.masthead nav a { text-decoration: none; padding-block: 10px; }
+.masthead h1 { padding-top: clamp(40px, 6vw, 96px); font-size: clamp(36px, 5.4vw, 80px); line-height: 1.06; letter-spacing: -0.045em; font-weight: 600; text-wrap: balance; }
+.masthead .by { padding-block: 28px clamp(32px, 4vw, 56px); color: var(--sub); }
+.masthead.loud { background: var(--red); color: #fff; }
+.masthead.loud h1 { padding-top: clamp(48px, 8vw, 120px); font-size: clamp(42px, 7.4vw, 116px); line-height: 1.02; letter-spacing: -0.055em; }
+.masthead.loud .by { padding-block: 32px clamp(40px, 6vw, 80px); color: inherit; }
+
+.progress { position: sticky; top: 0; z-index: 3; background: var(--bg); border-bottom: 1px solid var(--line); }
+.progress .wrap { display: flex; align-items: center; gap: 10px; height: 52px; font-size: 14px; color: var(--sub); }
+.progress .bot { flex: none; color: var(--quiet); transition: color 0.3s, transform 0.3s; }
+.progress .bot.on { color: var(--acc); transform: translateY(-3px); }
+.progress .here { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.prose {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr); column-gap: 40px;
+  padding-block: clamp(40px, 6vw, 88px); font-size: 19px; line-height: 1.85;
+}
+.prose > * { grid-column: 2; margin-bottom: 1.3em; }
+.prose h2 { margin: 1.6em 0 0.7em; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.2; scroll-margin-top: 80px; }
+.prose h3 { margin: 1.4em 0 0.6em; font-size: 1.2em; line-height: 1.35; scroll-margin-top: 80px; }
+.loud ~ .prose > p:first-child { font-size: 24px; line-height: 1.7; }
+.prose ul, .prose ol { padding-left: 1.3em; list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: 0.4em; }
+.prose blockquote { margin-inline: 0; padding-left: 20px; border-left: 2px solid var(--acc); color: var(--sub); }
+.prose :not(pre) > code { padding: 0.1em 0.35em; border-radius: 4px; background: light-dark(#e6e9ee, #1c242d); font-size: 0.87em; overflow-wrap: anywhere; }
+.prose pre { padding: 22px 24px; border-radius: 8px; background: var(--night) !important; color: #eef2f6; font-size: 14px; line-height: 1.75; }
+.prose table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 16px; line-height: 1.6; }
+.prose th, .prose td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.prose hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
+
+/* An experiment breaks out of the reading column; a side note sits in the margin. */
+.prose > .wide { grid-column: 1 / -1; justify-self: center; width: min(100%, 1080px); margin-block: 24px 48px; padding: clamp(22px, 4vw, 56px); background: var(--panel); font-size: 17px; line-height: 1.5; }
+.prose > .wide > p { margin-top: 24px; font-size: 15px; color: var(--sub); }
+.prose > aside { grid-column: 3; height: 0; max-width: 240px; margin: 0; font-size: 15px; line-height: 1.65; color: var(--sub); }
+
+.sign { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; padding-block: 48px 72px; border-top: 1px solid var(--line); }
+.sign p { flex: 1 1 300px; }
+.sign .robot { color: var(--acc); }
+
+.shelf-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding-block: 16px; border-bottom: 1px solid var(--line); }
+.shelf-list ul { padding: 0; list-style: none; }
+.shelf-list li + li { margin: 0; }
+.shelf-list small { color: var(--sub); font-size: 15px; }
+
+@media (max-width: 1100px) {
+  .prose { grid-template-columns: minmax(0, 1fr); }
+  .prose > * { grid-column: 1; justify-self: center; width: 100%; max-width: 680px; }
+  .prose > .wide { max-width: none; }
+  .prose > aside { grid-column: 1; height: auto; max-width: 680px; margin-bottom: 1.3em; padding-left: 16px; border-left: 2px solid var(--acc); }
+}
+@media (max-width: 600px) {
+  .prose { font-size: 18px; }
+  .loud ~ .prose > p:first-child { font-size: 21px; }
+}

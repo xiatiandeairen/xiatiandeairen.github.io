@@ -2,80 +2,55 @@ name: pages
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1' # weekly, to pick up newly merged upstream PRs
+  workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      discussions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          submodules: recursive
-      
-      - name: Use Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22.9.0"
-      
-      - name: Cache dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-            .astro
-          key: ${{ runner.OS }}-node-${{ hashFiles('**/package-lock.json', '**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.OS }}-node-
-      
-      - name: Install dependencies
-        run: |
-          if [ -f pnpm-lock.yaml ]; then
-            npm install -g pnpm
-            pnpm install
-          else
-            npm install
-          fi
-      
-      - name: Build
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Fails on an empty or partial answer. Nothing is deployed then, and the published site keeps its list.
+      - run: pnpm prs
         env:
-          # Used by src/integrations/fetch-giscus-comments.ts to query
-          # GitHub Discussions at build time; without it, home hero cards
-          # silently skip the "reader letters" block.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Search-engine verification meta tags — BaseLayout renders the meta
-          # tag only when non-empty. Add the corresponding secret in
-          # repo Settings → Secrets → Actions after registering the site.
+      - run: pnpm build
+        env:
           GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
           BING_SITE_VERIFICATION: ${{ secrets.BING_SITE_VERIFICATION }}
-          # Cloudflare Web Analytics beacon token (public once rendered).
           CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
-        run: |
-          if [ -f pnpm-lock.yaml ]; then
-            pnpm build
-          else
-            npm run build
-          fi
-      
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - run: pnpm test
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
-          path: ./dist
+          path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
+    runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - id: deployment
+        uses: actions/deploy-pages@v5

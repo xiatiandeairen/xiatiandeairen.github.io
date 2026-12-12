@@ -1,0 +1,15 @@
+---
+import { LINKS } from '../data/site.js';
+
+interface Props { name: string; text: string; install: string; copy: string; id?: string }
+const { name, text, install, copy, id } = Astro.props;
+---
+
+<div class="tool" id={id}>
+  <div>
+    <h3><a href={`${LINKS.github}/${name}`}>{name}</a></h3>
+    <p class="about">{text}</p>
+    <button class="install"><code>{install}</code><span class="needs-js">{copy}</span></button>
+  </div>
+  <div><slot /></div>
+</div>

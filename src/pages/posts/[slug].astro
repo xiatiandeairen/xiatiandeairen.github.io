@@ -1,0 +1,15 @@
+---
+import { getCollection, render } from 'astro:content';
+import Article from '../../layouts/Article.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('posts')).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { title, summary, date, card } = post.data;
+const { Content } = await render(post);
+---
+
+<Article loud title={title} description={summary} card={card} says="读完了？比我编得快" by={`夏天的爱人，${date.getUTCFullYear()} 年 ${date.getUTCMonth() + 1} 月`}>
+  <Content />
+</Article>
