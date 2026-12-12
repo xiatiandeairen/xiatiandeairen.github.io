@@ -12,6 +12,8 @@ export const collections = {
       date: z.coerce.date(),
       /** Image for link previews, 1200×630, in public/cards/. */
       card: z.string().default('/cards/home.png'),
+      /** Left out of the published site: no page, no feed entry, nothing on the home page. */
+      draft: z.boolean().default(false),
     }),
   }),
   // Retired notes, kept at their old addresses. The file name is the address.

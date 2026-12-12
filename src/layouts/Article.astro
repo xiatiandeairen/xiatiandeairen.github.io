@@ -34,7 +34,7 @@ const { title, description, by, card, loud = false, says, back = { href: '/#writ
   <main class="wrap prose"><slot /></main>
   <footer class="wrap sign">
     <Robot says={says} />
-    <p>我写 iOS 和 Rust，给 AI agent 造工具，都在 <a href={LINKS.github}>GitHub</a> 上开源。新文章可以用 <a href="/rss.xml">RSS</a> 订阅。</p>
+    <p>我写 iOS 和 Rust，给 AI agent 造工具，都在 <a href={LINKS.github}>GitHub</a> 上开源。{loud && <>新文章可以用 <a href="/rss.xml">RSS</a> 订阅。</>}</p>
     <a class="button" href="/">回首页看它们干活</a>
   </footer>
 </Base>

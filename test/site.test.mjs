@@ -50,8 +50,17 @@ test('the feed lists every article with a link that works', () => {
   const links = [...read('rss.xml').matchAll(/<item>.*?<link>(.*?)<\/link>/gs)].map((m) => m[1]);
   const articles = files.filter((f) => /^posts\/[^/]+\/index\.html$/.test(f));
   assert.equal(links.length, articles.length);
-  assert.ok(links.length > 0);
   for (const link of links) assert.ok(served(new URL(link).pathname), `${link} is a dead link`);
+});
+
+test('drafts stay off the site', () => {
+  const posts = new URL('../src/content/posts/', import.meta.url).pathname;
+  const drafts = readdirSync(posts).filter((f) => /^draft: true$/m.test(readFileSync(join(posts, f), 'utf8')));
+  const pages = files.filter((f) => /\.(html|xml)$/.test(f)).map(read).join('');
+  for (const id of drafts.map((f) => f.replace(/\.mdx$/, ''))) {
+    assert.equal(served(`/posts/${id}/`), undefined, `${id} is published`);
+    assert.ok(!pages.includes(`/posts/${id}/`), `${id} is linked`);
+  }
 });
 
 test('nothing private or left over from development is published', () => {

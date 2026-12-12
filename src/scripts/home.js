@@ -34,4 +34,4 @@ picks.forEach((button, i) =>
     fixes.forEach((fix, j) => fix.classList.toggle('on', i === j));
   }));
 
-document.querySelector('.feature').addEventListener('pointerenter', () => say('writing-robot', copy.hovered), { once: true });
+document.querySelector('.feature')?.addEventListener('pointerenter', () => say('writing-robot', copy.hovered), { once: true });

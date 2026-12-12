@@ -104,6 +104,7 @@ export const home = {
       source: '这一页的源码',
       say: '有事写信，会议邀请一律不收',
       juejin: '掘金',
+      archive: '旧文归档',
     },
   },
 
@@ -205,6 +206,7 @@ export const home = {
       source: 'Source of this page',
       say: 'Mail is fine. Invites bounce.',
       juejin: 'Juejin',
+      archive: 'Old notes',
     },
   },
 };

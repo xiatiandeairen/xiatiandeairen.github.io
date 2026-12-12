@@ -5,7 +5,7 @@ import Article from '../layouts/Article.astro';
 const notes = (await getCollection('notes')).sort((a, b) => +b.data.date - +a.data.date);
 ---
 
-<Article title="旧文归档" description="2026 年 4 月的 9 篇旧文，原样保留，不再更新。" by="原样保留，不再更新" says="灰有点大，慢慢翻">
+<Article title="旧文归档" description="2026 年 4 月的 9 篇旧文，原样保留，不再更新。" by="原样保留，不再更新" says="灰有点大，慢慢翻" back={{ href: '/', text: '首页' }}>
   <div class="shelf-list">
     <ul>
       {notes.map(({ id, data }) => (

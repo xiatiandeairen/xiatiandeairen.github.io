@@ -1,10 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
 import '../styles/home.css';
 import { home } from '../copy/home.js';
 import { LINKS, SITE } from '../data/site.js';
 import Base from '../layouts/Base.astro';
 import { MAX, sharedBars } from '../lib/builds.js';
+import { getPosts } from '../lib/posts.js';
 import { robot } from '../lib/sprites.js';
 import BuildLab from './BuildLab.astro';
 import Robot from './Robot.astro';
@@ -15,8 +15,8 @@ import Upstream from './Upstream.astro';
 const { lang } = Astro.props as { lang: 'zh' | 'en' };
 const copy = home[lang];
 const { tools, writing, end } = copy;
-const posts = (await getCollection('posts')).sort((a, b) => +b.data.date - +a.data.date);
-const [latest, ...earlier] = posts;
+// With nothing published, the writing section and its links are left out.
+const [latest, ...earlier] = await getPosts();
 
 // What the toys need at run time.
 const toys = { quay: tools.quay, verify: tools.verify, copy: tools.copy, hovered: writing.say[1] };
@@ -44,7 +44,7 @@ const rules = [
       <div>
         <a href="#tools">{copy.nav.tools}</a>
         <a href="#upstream">{copy.nav.upstream}</a>
-        <a href="#writing">{copy.nav.writing}</a>
+        {latest && <a href="#writing">{copy.nav.writing}</a>}
         <a href={copy.nav.otherHref} hreflang={lang === 'zh' ? 'en' : 'zh'}>{copy.nav.other}</a>
       </div>
     </div>
@@ -98,19 +98,21 @@ const rules = [
 
     <Upstream copy={copy.upstream} lang={lang} />
 
-    <section id="writing" class="band">
-      <div class="wrap">
-        <a class="feature" href={`/posts/${latest.id}/`} hreflang="zh">
-          <div><h2 lang="zh-CN">{latest.data.title}</h2><p lang="zh-CN">{latest.data.summary}</p></div>
-          <div>
-            <Robot id="writing-robot" says={writing.say[0]} />
-            <div class="cover" aria-hidden="true">{sharedBars(MAX).map((bar) => <i style={`--start:${bar.start}%;--width:${bar.width}%`} />)}</div>
-          </div>
-        </a>
-        {earlier.map((post) => <p class="shelf"><a href={`/posts/${post.id}/`} hreflang="zh">{post.data.title}</a></p>)}
-        <p class="shelf"><span>{writing.note}</span><a href="/archive/" hreflang="zh">{writing.archive}</a></p>
-      </div>
-    </section>
+    {latest && (
+      <section id="writing" class="band">
+        <div class="wrap">
+          <a class="feature" href={`/posts/${latest.id}/`} hreflang="zh">
+            <div><h2 lang="zh-CN">{latest.data.title}</h2><p lang="zh-CN">{latest.data.summary}</p></div>
+            <div>
+              <Robot id="writing-robot" says={writing.say[0]} />
+              <div class="cover" aria-hidden="true">{sharedBars(MAX).map((bar) => <i style={`--start:${bar.start}%;--width:${bar.width}%`} />)}</div>
+            </div>
+          </a>
+          {earlier.map((post) => <p class="shelf"><a href={`/posts/${post.id}/`} hreflang="zh">{post.data.title}</a></p>)}
+          <p class="shelf"><span>{writing.note}</span><a href="/archive/" hreflang="zh">{writing.archive}</a></p>
+        </div>
+      </section>
+    )}
   </main>
 
   <footer id="end">
@@ -118,7 +120,7 @@ const rules = [
       <h2>{end.heading[0]}<br />{end.heading[1]}</h2>
       <a class="mail" href={`mailto:${LINKS.mail}`}>{LINKS.mail}</a>
       <div class="links">
-        <a href={LINKS.github}>GitHub</a><a href={LINKS.x}>X</a><a href={LINKS.linkedin}>LinkedIn</a><a href={LINKS.juejin}>{end.juejin}</a><a href="/rss.xml">RSS</a><a href={LINKS.source}>{end.source}</a>
+        <a href={LINKS.github}>GitHub</a><a href={LINKS.x}>X</a><a href={LINKS.linkedin}>LinkedIn</a><a href={LINKS.juejin}>{end.juejin}</a>{latest ? <a href="/rss.xml">RSS</a> : <a href="/archive/" hreflang="zh">{end.archive}</a>}<a href={LINKS.source}>{end.source}</a>
         <span>{end.who}</span>
       </div>
       <span class="says">{end.say}</span>
