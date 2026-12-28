@@ -109,7 +109,7 @@ export const home = {
   },
 
   en: {
-    title: 'Theo Xia: tools for AI agents',
+    title: 'Theo Xia: iOS apps and hard iOS fixes',
     description: 'I build iPhone apps and fix hard iOS problems. Ex-TikTok.',
     nav: { tools: 'Tools', upstream: 'Upstream', writing: 'Writing', other: '中文', otherHref: '/' },
     // Only the English page opens with this. A row with a pull request shows its fix; one without starts an email.
