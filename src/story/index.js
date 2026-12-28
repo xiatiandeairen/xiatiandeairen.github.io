@@ -109,6 +109,8 @@ export async function play() {
     }
 
     const { scene, progress } = position(sections);
+    // Below another section, the words wait until the canvas nearly fills the window (see home.css).
+    story.classList.toggle('arrived', story.getBoundingClientRect().top < innerHeight * 0.15);
     const wide = !narrow.matches;
     const aspect = view.width / view.height;
 

@@ -110,8 +110,21 @@ export const home = {
 
   en: {
     title: 'Theo Xia: tools for AI agents',
-    description: 'I write iOS and Rust. Ex-TikTok, now building tools for AI agents. This page is a toy: push the voxels around, send robots to build, queue and ship.',
+    description: 'I build iPhone apps and fix hard iOS problems. Ex-TikTok.',
     nav: { tools: 'Tools', upstream: 'Upstream', writing: 'Writing', other: '中文', otherHref: '/' },
+    // Only the English page opens with this. A row with a pull request shows its fix; one without starts an email.
+    help: {
+      heading: ['Stuck on iOS?', 'I can help.'],
+      lede: 'I write iOS and Rust. Ex-TikTok, now in Dubai.',
+      rows: [
+        { what: 'You need an iPhone app', more: 'Tell me what it should do. Plain words are fine.' },
+        { what: 'Tests freeze, nobody knows why', more: 'A Swift 6 deadlock. Mozilla merged my fix.', pr: 'mozilla/uniffi-rs/pull/3079' },
+        { what: 'A setting is on, but does nothing', more: 'A lost compiler flag. Swift merged my fix.', pr: 'swiftlang/swift-build/pull/2000' },
+      ],
+      write: 'Write to me',
+      fix: 'GitHub',
+      say: 'What’s yours?',
+    },
     intro: 'I write iOS and Rust. Ex-TikTok. Now I build tools for AI agents.',
     canvas: 'A pixel person and six robots made of thousands of cubes, turning into a build timeline, three phones and a gate as you scroll',
     still: (title) => `Voxel scene: ${title}`,

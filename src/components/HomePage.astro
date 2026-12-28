@@ -7,6 +7,7 @@ import { MAX, sharedBars } from '../lib/builds.js';
 import { getPosts } from '../lib/posts.js';
 import { robot } from '../lib/sprites.js';
 import BuildLab from './BuildLab.astro';
+import Help from './Help.astro';
 import Robot from './Robot.astro';
 import Story from './Story.astro';
 import Tool from './Tool.astro';
@@ -15,6 +16,7 @@ import Upstream from './Upstream.astro';
 const { lang } = Astro.props as { lang: 'zh' | 'en' };
 const copy = home[lang];
 const { tools, writing, end } = copy;
+const help = 'help' in copy ? copy.help : undefined;
 // With nothing published, the writing section and its links are left out.
 const [latest, ...earlier] = await getPosts();
 
@@ -51,7 +53,8 @@ const rules = [
   </nav>
 
   <main>
-    <Story copy={copy} lang={lang} />
+    {help && <Help copy={help} />}
+    <Story copy={copy} lang={lang} heading={help ? 'h2' : 'h1'} />
 
     <section id="tools" class="band">
       <div class="wrap">

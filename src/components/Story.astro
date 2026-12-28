@@ -3,7 +3,8 @@
 // When the browser can play the voxel version, src/story takes over the same copy.
 import type { home } from '../copy/home.js';
 
-const { copy, lang } = Astro.props as { copy: (typeof home)['zh']; lang: 'zh' | 'en' };
+/** `heading` is the level of the first scene's title: h1, unless something above the story already has it. */
+const { copy, lang, heading } = Astro.props as { copy: (typeof home)['zh']; lang: 'zh' | 'en'; heading: 'h1' | 'h2' };
 const stills = import.meta.glob<{ default: ImageMetadata }>('../assets/stills/*.webp', { eager: true });
 const still = (scene: number, theme: string) => stills[`../assets/stills/${lang}-${scene}-${theme}.webp`]?.default;
 const textOf = (line: string | { boss: string }) => (typeof line === 'string' ? line : line.boss);
@@ -15,7 +16,7 @@ const textOf = (line: string | { boss: string }) => (typeof line === 'string' ? 
   <div class="scenes">
     {copy.scenes.map((scene, i) => {
       const [light, dark] = [still(i, 'light'), still(i, 'dark')];
-      const Heading = i === 0 ? 'h1' : 'h2';
+      const Heading = i === 0 ? heading : 'h2';
       return (
         <section class="scene" data-scene={i}>
           <Heading class="hidden-text">{scene.title.join(' ')}</Heading>

@@ -58,6 +58,10 @@
 .live .hud { display: block; position: sticky; bottom: 0; height: 0; z-index: 2; pointer-events: none; font-size: 13px; line-height: 1.5; color: var(--sub); }
 .hud .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-bottom: 18px; transform: translateY(-100%); }
 
+/* With a section above the story, its words would otherwise float over the headline that is still scrolling in. */
+.live #help + #story :is(#subtitle, .hud, #speech) { opacity: 0; transition: opacity 0.2s; }
+.live #help + #story.arrived :is(#subtitle, .hud, #speech) { opacity: 1; }
+
 /* Sections under the story */
 .band { padding-block: clamp(80px, 11vw, 160px); }
 .head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 24px 64px; align-items: end; margin-bottom: clamp(40px, 6vw, 88px); }
