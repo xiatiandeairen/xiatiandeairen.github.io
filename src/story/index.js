@@ -87,7 +87,8 @@ export async function play() {
     }
     if (shown < scenes.length) show(arranged);
   }
-  await new Promise((opened, failed) => rebuild(opened).then(opened, failed));
+  let whole;
+  await new Promise((opened, failed) => (whole = rebuild(opened)).then(opened, failed));
   new ResizeObserver(() => (resized = true)).observe(canvas);
   narrow.addEventListener('change', () => rebuild());
 
@@ -210,6 +211,12 @@ export async function play() {
     last = performance.now();
     if (entry.isIntersecting && root.classList.contains('live')) running = requestAnimationFrame(loop);
   }).observe(story);
+
+  // The film is already playing when one of its later scenes turns out not to build.
+  await whole.catch((error) => {
+    becomeStill();
+    throw error;
+  });
 
   function becomeStill() {
     cancelAnimationFrame(running);
