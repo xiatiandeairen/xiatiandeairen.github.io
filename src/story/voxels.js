@@ -88,7 +88,7 @@ export function createModel(density) {
       const perUnit = density === 2 ? 2 : 1.5;
       let px = Math.round(height * perUnit);
       const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d', { willReadFrequently: true });
+      const context = canvas.getContext('2d');
       const fontAt = (size) => `600 ${size}px ${FONT}`;
       context.font = fontAt(px);
       px = Math.round(px * Math.min(1, (maxWidth * perUnit) / context.measureText(text).width));
