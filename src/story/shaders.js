@@ -1,6 +1,6 @@
 // GLSL for the story. The simulation runs in a vertex shader whose outputs are written back to a buffer
 // (transform feedback), so tens of thousands of springs never touch the CPU.
-import { GROUP } from './voxels.js';
+import { COLOR, GROUP } from './voxels.js';
 
 const HEADER = '#version 300 es\nprecision highp float;\n';
 const is = (group) => `(group > ${group - 0.5} && group < ${group + 0.5})`;
@@ -10,17 +10,16 @@ layout(location=0) in vec4 aPosition;   // xyz, size
 layout(location=1) in vec4 aVelocity;   // xyz, seed
 layout(location=2) in vec4 aColor;
 layout(location=3) in vec4 tPosition;   // where this voxel belongs in the current scene
-layout(location=4) in vec4 tColor;      // rgb, birth
-layout(location=5) in vec2 tGroup;      // group, seed
+layout(location=4) in vec4 tLook;       // number of the colour, birth, group, seed
 uniform float uDt, uProgress, uPush, uTime, uDoor, uWalk, uWalking;
 uniform vec4 uBlast;                    // xyz, strength
-uniform vec3 uRayOrigin, uRay, uRed;
+uniform vec3 uRayOrigin, uRay, uPalette[${Object.keys(COLOR).length + 1}];
 out vec4 oPosition, oVelocity, oColor;
 
 void main() {
-  vec3 target = tPosition.xyz, color = tColor.rgb;
-  float size = tPosition.w, group = tGroup.x, seed = tGroup.y;
-  bool born = uProgress >= tColor.a;
+  vec3 target = tPosition.xyz, color = uPalette[int(tLook.x + .5)];
+  float size = tPosition.w, group = tLook.z, seed = tLook.w;
+  bool born = uProgress >= tLook.y;
 
   if (${is(GROUP.door)}) {              // shatters as uDoor goes 0 → 1
     float gone = smoothstep(seed * .6, seed * .6 + .4, uDoor);
@@ -33,7 +32,7 @@ void main() {
     target.y += abs(sin(uWalk * .35)) * 1.2 * uWalking;
   }
   if (${is(GROUP.finishes)}) {          // a robot turns red when its build is done
-    if (born) color = uRed;
+    if (born) color = uPalette[${COLOR.red}];
   } else if (!born) {
     size = 0.;
     target.y += 14. + seed * 10.;

@@ -1,7 +1,7 @@
 // What stands where. Five scenes, each one a set of voxels, a camera and the moments at which its lines are spoken.
 import { LONGEST, MAX, shared } from '../lib/builds.js';
 import { ME, ROBOT } from '../lib/sprites.js';
-import { createModel, GROUP } from './voxels.js';
+import { COLOR as c, createModel, GROUP } from './voxels.js';
 
 const rgb = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
 const palette = (colors) => Object.fromEntries(Object.entries(colors).map(([name, hex]) => [name, rgb(hex)]));
@@ -18,13 +18,13 @@ const lane = (i) => -40 + i * 16;
 const builtAt = (seconds) => (seconds / LONGEST) * 0.8;
 
 /** One function per scene, each returning its voxels, so the caller can spread the work over several tasks. */
-export function sceneBuilders({ copy, colors: c, portrait, density }) {
+export function sceneBuilders({ copy, portrait, density }) {
   const me = { K: c.body, W: c.white, S: c.skin, R: c.red };
   const robot = (color) => ({ K: color, F: color === c.red ? c.white : c.plate });
   const scene = (build) => () => {
     const model = createModel(density);
     build(model);
-    return model.voxels;
+    return model.voxels();
   };
 
   return [

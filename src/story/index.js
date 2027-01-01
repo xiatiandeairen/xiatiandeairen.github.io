@@ -1,9 +1,10 @@
 // The director: turns scroll position into scene and progress, moves the camera, shows who is speaking.
 // Without WebGL2, with reduced motion, or after a graphics failure the page stays the still comic strip it is in HTML.
 import { theme } from '../lib/theme.js';
-import { createEngine } from './engine.js';
+import { arrange, createEngine } from './engine.js';
 import { along, clamp, dot, lookAt, mix, multiply, normalize, perspective, project, smoothstep, sub } from './math.js';
 import { cameras, cues, DARK, LIGHT, sceneBuilders } from './stage.js';
+import { STRIDE } from './voxels.js';
 
 const ZOOM = 1 / Math.tan(0.3);
 const root = document.documentElement;
@@ -19,23 +20,27 @@ const ease = (dt, speed) => 1 - Math.exp(-dt * speed);
 export async function play() {
   const canvas = story.querySelector('canvas');
   let running = 0;
+  const palette = () => (theme.dark ? DARK : LIGHT);
+  const engine = createEngine(canvas, palette());
+  if (!engine) return becomeStill();
+  canvas.addEventListener('webglcontextlost', becomeStill);
+  theme.addEventListener('change', () => engine.setColors(palette()));
+
   // The headlines are built from the page's font, so it has to be there first; a slow network only costs its look.
   await Promise.race([document.fonts.load('600 40px "Geist Variable"', 'agents 0123'), new Promise((done) => setTimeout(done, 1500))]);
 
-  const engine = createEngine(canvas);
-  if (!engine) return becomeStill();
-  canvas.addEventListener('webglcontextlost', becomeStill);
-
   const narrow = matchMedia('(max-width: 899px)');
-  const night = theme;
   const stats = { voxels: document.getElementById('voxels'), fps: document.getElementById('fps') };
   const speech = createSpeech();
   const sections = [...story.querySelectorAll('[data-scene]')];
 
   let scale = 1;
   let view = { width: 1, height: 1 };
+  let resized = true;
   let shots;
+  /** Setting its size empties a canvas, so this only happens right before something is drawn. */
   function resize() {
+    resized = false;
     view = { width: canvas.clientWidth, height: canvas.clientHeight };
     const ratio = Math.min(devicePixelRatio, narrow.matches ? 1.75 : 2) * scale;
     canvas.width = view.width * ratio;
@@ -45,25 +50,30 @@ export async function play() {
   async function rebuild() {
     const mine = ++build;
     const portrait = narrow.matches;
-    const colors = night.dark ? DARK : LIGHT;
     const density = portrait || navigator.hardwareConcurrency < 6 ? 1 : 2;
     const scenes = [];
-    for (const buildScene of sceneBuilders({ copy, colors, portrait, density })) {
+    const size = () => Math.max(...scenes.map((scene) => scene.length / STRIDE));
+    for (const buildScene of sceneBuilders({ copy, portrait, density }).slice(0, sections.length)) { // the home page only has the first
       scenes.push(buildScene());
       await nextTask(); // keeps the page responsive while tens of thousands of voxels are placed
-      if (mine !== build) return; // the theme or the orientation changed again meanwhile
+      if (mine !== build) return; // the orientation changed again meanwhile
     }
-    stats.voxels.textContent = engine.setScenes(scenes, colors).toLocaleString('en');
+    const arranged = [];
+    for (const [i, scene] of scenes.entries()) {
+      arranged.push(arrange(scene, size(), i * 7));
+      await nextTask();
+      if (mine !== build) return;
+    }
+    engine.setScenes(arranged);
+    stats.voxels.textContent = size().toLocaleString('en');
     shots = cameras(portrait);
     // On the home page the cards stand in front of the scene, so the camera steps back.
     if ('home' in story.dataset && !portrait) shots[0] = [-0.07, 0.15, 258, 24, -8];
     speech.setCues(cues(portrait));
   }
   await rebuild();
-  resize();
-  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => (resized = true)).observe(canvas);
   narrow.addEventListener('change', rebuild);
-  night.addEventListener('change', rebuild);
 
   // Pointer: moving pushes voxels aside and turns the camera a little, pressing blows them apart.
   const pointer = { x: 0, y: 0, stirred: 0 };
@@ -113,9 +123,10 @@ export async function play() {
       if (frames > 150 && fps < 42 && scale > 0.55) {
         scale *= 0.82;
         fps = 60;
-        resize();
+        resized = true;
       }
     }
+    if (resized) resize();
 
     const { scene, progress } = position(sections);
     const wide = !narrow.matches;
@@ -162,7 +173,7 @@ export async function play() {
       door: scene === 3 ? smoothstep(0.42, 0.6, progress) : 0,
       ray: { origin: eye, direction: poke ? normalize(sub(poke, eye)) : rayTo([pointer.x, pointer.y]) },
     });
-    engine.draw({ camera: matrix, eye, ring, dark: night.dark });
+    engine.draw({ camera: matrix, eye, ring, dark: theme.dark });
     // Each card's tail points at the robot that says it.
     for (const card of document.querySelectorAll('[data-robot]')) {
       const [x, , z] = [66 + Number(card.dataset.robot), 0, 17];

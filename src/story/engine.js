@@ -2,7 +2,7 @@
 // Every frame `simulate` moves the voxels towards a scene and `draw` paints them twice: depth from the sun, then the picture.
 import { hash, lookAt, multiply, normalize } from './math.js';
 import * as shaders from './shaders.js';
-import { STRIDE } from './voxels.js';
+import { COLOR, STRIDE } from './voxels.js';
 
 const FLOAT = 4;
 const STATE = 12; // floats per voxel in the simulation buffers: position + size, velocity + seed, colour
@@ -14,40 +14,54 @@ const SUN_CAMERA = multiply(
   lookAt(SUN.map((v) => v * 200), [0, 0, 0]).matrix,
 );
 
-/** Returns undefined when the browser has no WebGL2. */
-export function createEngine(canvas) {
+/** Returns undefined when the browser has no WebGL2. Shaders compile in the background until `setScenes` needs them. */
+export function createEngine(canvas, palette) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return undefined;
 
-  const simulation = program(gl, shaders.simulate, shaders.depth.fragment, ['oPosition', 'oVelocity', 'oColor']);
-  const voxel = program(gl, shaders.voxel.vertex, shaders.voxel.fragment);
-  const depth = program(gl, shaders.depth.vertex, shaders.depth.fragment);
-  const floor = program(gl, shaders.floor.vertex, shaders.floor.fragment);
+  let colors;
+  let table; // the palette as the simulation reads it: three floats per number in COLOR
+  function setColors(next) {
+    colors = next;
+    table = new Float32Array((Object.keys(COLOR).length + 1) * 3);
+    for (const [name, number] of Object.entries(COLOR)) table.set(colors[name], number * 3);
+    if (count) return;
+    // Until there is a picture the canvas looks like the page; untouched, it would be a black box.
+    gl.clearColor(...colors.background.map((v) => v ** (1 / 2.2)), 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+  let count = 0;
+  setColors(palette);
+
+  const sources = [
+    [shaders.simulate, shaders.depth.fragment, ['oPosition', 'oVelocity', 'oColor']],
+    [shaders.voxel.vertex, shaders.voxel.fragment],
+    [shaders.depth.vertex, shaders.depth.fragment],
+    [shaders.floor.vertex, shaders.floor.fragment],
+  ];
+  const linking = sources.map((source) => startProgram(gl, ...source));
+  let simulation, voxel, depth, floor;
   const cube = buffer(gl, cubeVertices());
   const feedback = gl.createTransformFeedback();
   const { texture: shadow, framebuffer: shadowPass } = shadowMap(gl);
 
-  let count = 0;
   let targets = [];
   let states = [];
   let simulationInputs = []; // [state][scene]
   let drawInputs = []; // [state]
   let current = 0;
-  let colors;
 
-  /** Every scene gets the same number of voxels, so each one always has somewhere to fly to. */
-  function setScenes(scenes, palette) {
-    colors = palette;
-    const size = Math.max(...scenes.map((scene) => scene.length / STRIDE));
-    const padded = scenes.map((scene, i) => padTo(scene, size, i * 7));
-
+  /** Takes what `arrange` returns for each scene. They all have the same number of voxels, so each one always has somewhere to fly to. */
+  function setScenes(scenes) {
+    if (!simulation) [simulation, voxel, depth, floor] = linking.map((p) => finishProgram(gl, p));
     targets.forEach((b) => gl.deleteBuffer(b));
     [...simulationInputs.flat(), ...drawInputs].forEach((v) => gl.deleteVertexArray(v));
-    targets = padded.map((data) => buffer(gl, data));
+    targets = scenes.map((scene) => buffer(gl, scene));
+    const size = scenes[0].length / STRIDE;
     if (size !== count) {
       count = size;
       states.forEach((b) => gl.deleteBuffer(b));
-      const start = scattered(padded[0], count);
+      const start = scattered(scenes[0], count, table);
       states = [0, 1].map(() => buffer(gl, start, gl.DYNAMIC_COPY));
     }
 
@@ -55,7 +69,7 @@ export function createEngine(canvas) {
       targets.map((target) =>
         vertexArray(gl, () => {
           attributes(gl, state, STATE, [[0, 4], [1, 4], [2, 4]]);
-          attributes(gl, target, STRIDE, [[3, 4], [4, 4], [5, 2]]);
+          attributes(gl, target, STRIDE, [[3, 4], [4, 4]]);
         })));
     drawInputs = states.map((state) =>
       vertexArray(gl, () => {
@@ -79,7 +93,7 @@ export function createEngine(canvas) {
     gl.uniform1f(u.uPush, push);
     gl.uniform3f(u.uRayOrigin, ...ray.origin);
     gl.uniform3f(u.uRay, ...ray.direction);
-    gl.uniform3f(u.uRed, ...colors.red);
+    gl.uniform3fv(u.uPalette, table);
     gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, feedback);
     for (let step = 0; step < STEPS; step++) {
       gl.uniform4f(u.uBlast, ...(blast && step === 0 ? [...blast, 300] : [0, 0, 0, 0]));
@@ -133,32 +147,40 @@ export function createEngine(canvas) {
     }
   }
 
-  return { setScenes, simulate, draw };
+  return { setColors, setScenes, simulate, draw };
 }
 
 /** Repeats voxels (with size 0) until there are `size` of them, sorted left to right so morphs read as a sweep. */
-function padTo(scene, size, salt) {
+export function arrange(scene, size, salt) {
   const n = scene.length / STRIDE;
-  const sweep = (i, seed) => scene[i * STRIDE] + hash(i + seed) * 26;
-  const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => sweep(a, salt) - sweep(b, salt));
+  // One number holds where a voxel sorts and, below that, which one it is: numbers sort far faster than a list with a comparison.
+  const order = new Float64Array(n);
+  for (let i = 0; i < n; i++) order[i] = Math.round((scene[i * STRIDE] + hash(i + salt) * 26 + 512) * 2 ** 25) * n + i;
+  order.sort();
+
   const out = new Float32Array(size * STRIDE);
   for (let i = 0, previous = -1; i < size; i++) {
     const slot = Math.floor((i * n) / size);
-    for (let k = 0; k < STRIDE; k++) out[i * STRIDE + k] = scene[order[slot] * STRIDE + k];
-    if (slot === previous) out[i * STRIDE + 3] = 0;
-    out[i * STRIDE + 9] = hash(i);
+    const [from, to] = [(order[slot] % n) * STRIDE, i * STRIDE];
+    for (let k = 0; k < STRIDE - 1; k++) out[to + k] = scene[from + k];
+    if (slot === previous) out[to + 3] = 0;
+    out[to + STRIDE - 1] = hash(i);
     previous = slot;
   }
   return out;
 }
 
 /** The opening: voxels of the first scene, thrown in a wide ring around it. */
-function scattered(scene, count) {
+function scattered(scene, count, table) {
   const out = new Float32Array(count * STATE);
   for (let i = 0; i < count; i++) {
     const [radius, angle] = [hash(i + 9), hash(i + 99) * Math.PI * 2];
-    out.set([Math.cos(angle) * (60 + radius * 160), 20 + hash(i + 5) * 150, Math.sin(angle) * (60 + radius * 120) - 40, scene[i * STRIDE + 3]], i * STATE);
-    out.set(scene.subarray(i * STRIDE + 4, i * STRIDE + 7), i * STATE + 8);
+    const [from, to] = [i * STRIDE, i * STATE];
+    out[to] = Math.cos(angle) * (60 + radius * 160);
+    out[to + 1] = 20 + hash(i + 5) * 150;
+    out[to + 2] = Math.sin(angle) * (60 + radius * 120) - 40;
+    out[to + 3] = scene[from + 3];
+    for (let k = 0; k < 3; k++) out[to + 8 + k] = table[scene[from + 4] * 3 + k];
   }
   return out;
 }
@@ -182,24 +204,30 @@ function cubeVertices() {
   return new Float32Array(out);
 }
 
-function program(gl, vertex, fragment, outputs) {
-  const p = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+/** Hands the shaders to the driver without waiting for it, so all programs compile side by side. */
+function startProgram(gl, vertex, fragment, outputs) {
+  const program = gl.createProgram();
+  const compiling = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].map(([type, source]) => {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(p, shader);
-  }
-  if (outputs) gl.transformFeedbackVaryings(p, outputs, gl.INTERLEAVED_ATTRIBS);
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    gl.attachShader(program, shader);
+    return shader;
+  });
+  if (outputs) gl.transformFeedbackVaryings(program, outputs, gl.INTERLEAVED_ATTRIBS);
+  gl.linkProgram(program);
+  return { program, compiling };
+}
+
+function finishProgram(gl, { program, compiling }) {
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+    throw new Error([...compiling.map((shader) => gl.getShaderInfoLog(shader)), gl.getProgramInfoLog(program)].join('\n'));
   const uniforms = {};
-  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
-    const { name } = gl.getActiveUniform(p, i);
-    uniforms[name] = gl.getUniformLocation(p, name);
+  for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
+    const name = gl.getActiveUniform(program, i).name.replace('[0]', '');
+    uniforms[name] = gl.getUniformLocation(program, name);
   }
-  return { program: p, uniforms };
+  return { program, uniforms };
 }
 
 function buffer(gl, data, usage = gl.STATIC_DRAW) {
