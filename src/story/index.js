@@ -47,33 +47,49 @@ export async function play() {
     canvas.height = view.height * ratio;
   }
   let build = 0;
-  async function rebuild() {
+  let loaded = 0; // scenes there are to show
+  async function rebuild(opened) {
     const mine = ++build;
     const portrait = narrow.matches;
     const density = portrait || navigator.hardwareConcurrency < 6 ? 1 : 2;
+    // Keeps the page responsive while tens of thousands of voxels are placed. False: the orientation changed again meanwhile.
+    const goOn = async () => (await nextTask(), mine === build);
+    let shown = 0;
+    function show(arranged) {
+      stats.voxels.textContent = engine.setScenes(arranged).toLocaleString('en');
+      loaded = shown = arranged.length;
+      shots = cameras(portrait);
+      // On the home page the cards stand in front of the scene, so the camera steps back.
+      if ('home' in story.dataset && !portrait) shots[0] = [-0.07, 0.15, 258, 24, -8];
+      speech.setCues(cues(portrait));
+    }
+
     const scenes = [];
-    const size = () => Math.max(...scenes.map((scene) => scene.length / STRIDE));
+    const arranged = [];
     for (const buildScene of sceneBuilders({ copy, portrait, density }).slice(0, sections.length)) { // the home page only has the first
       scenes.push(buildScene());
-      await nextTask(); // keeps the page responsive while tens of thousands of voxels are placed
-      if (mine !== build) return; // the orientation changed again meanwhile
+      if (!(await goOn())) return;
+      // The film opens with its first scene while the others are still being built.
+      if (!loaded && position(sections).scene === 0) {
+        arranged.push(arrange(scenes[0], scenes[0].length / STRIDE, 0));
+        if (!(await goOn())) return;
+        show(arranged);
+        opened();
+        if (!(await goOn())) return;
+      }
     }
-    const arranged = [];
-    for (const [i, scene] of scenes.entries()) {
-      arranged.push(arrange(scene, size(), i * 7));
-      await nextTask();
-      if (mine !== build) return;
+    // Every scene gets as many voxels as the fullest one, which is the first unless the copy changes.
+    const size = Math.max(...scenes.map((scene) => scene.length));
+    if (arranged[0]?.length !== size) arranged.length = 0;
+    for (let i = arranged.length; i < scenes.length; i++) {
+      arranged.push(arrange(scenes[i], size / STRIDE, i * 7));
+      if (!(await goOn())) return;
     }
-    engine.setScenes(arranged);
-    stats.voxels.textContent = size().toLocaleString('en');
-    shots = cameras(portrait);
-    // On the home page the cards stand in front of the scene, so the camera steps back.
-    if ('home' in story.dataset && !portrait) shots[0] = [-0.07, 0.15, 258, 24, -8];
-    speech.setCues(cues(portrait));
+    if (shown < scenes.length) show(arranged);
   }
-  await rebuild();
+  await new Promise((opened, failed) => rebuild(opened).then(opened, failed));
   new ResizeObserver(() => (resized = true)).observe(canvas);
-  narrow.addEventListener('change', rebuild);
+  narrow.addEventListener('change', () => rebuild());
 
   // Pointer: moving pushes voxels aside and turns the camera a little, pressing blows them apart.
   const pointer = { x: 0, y: 0, stirred: 0 };
@@ -128,7 +144,7 @@ export async function play() {
     }
     if (resized) resize();
 
-    const { scene, progress } = position(sections);
+    const { scene, progress } = position(sections, loaded);
     const wide = !narrow.matches;
     const aspect = view.width / view.height;
 
@@ -201,14 +217,14 @@ export async function play() {
   }
 }
 
-/** Which scene is on, and how far into it the reader has scrolled. */
-function position(sections) {
+/** Which of the first `limit` scenes is on, and how far into it the reader has scrolled. */
+function position(sections, limit = sections.length) {
   if (sections.length === 1) return { scene: 0, progress: 0.3 };
   const line = innerHeight * 0.55;
   let now = { scene: 0, progress: 0 };
   sections.forEach((section, scene) => {
     const { top, height } = section.getBoundingClientRect();
-    if (top < line) now = { scene, progress: clamp((line - top) / (height - innerHeight * 0.25)) };
+    if (top < line && scene < limit) now = { scene, progress: clamp((line - top) / (height - innerHeight * 0.25)) };
   });
   return now;
 }
