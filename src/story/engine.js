@@ -14,7 +14,7 @@ const SUN_CAMERA = multiply(
   lookAt(SUN.map((v) => v * 200), [0, 0, 0]).matrix,
 );
 
-/** Returns undefined when the browser has no WebGL2. Shaders compile in the background until `setScenes` needs them. */
+/** Returns undefined when the browser has no WebGL2. */
 export function createEngine(canvas, palette) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return undefined;
@@ -33,14 +33,10 @@ export function createEngine(canvas, palette) {
   let count = 0;
   setColors(palette);
 
-  const sources = [
-    [shaders.simulate, shaders.depth.fragment, ['oPosition', 'oVelocity', 'oColor']],
-    [shaders.voxel.vertex, shaders.voxel.fragment],
-    [shaders.depth.vertex, shaders.depth.fragment],
-    [shaders.floor.vertex, shaders.floor.fragment],
-  ];
-  const linking = sources.map((source) => startProgram(gl, ...source));
-  let simulation, voxel, depth, floor;
+  const simulation = program(gl, shaders.simulate, shaders.depth.fragment, ['oPosition', 'oVelocity', 'oColor']);
+  const voxel = program(gl, shaders.voxel.vertex, shaders.voxel.fragment);
+  const depth = program(gl, shaders.depth.vertex, shaders.depth.fragment);
+  const floor = program(gl, shaders.floor.vertex, shaders.floor.fragment);
   const cube = buffer(gl, cubeVertices());
   const feedback = gl.createTransformFeedback();
   const { texture: shadow, framebuffer: shadowPass } = shadowMap(gl);
@@ -53,7 +49,6 @@ export function createEngine(canvas, palette) {
 
   /** Takes what `arrange` returns for each scene. They all have the same number of voxels, so each one always has somewhere to fly to. */
   function setScenes(scenes) {
-    if (!simulation) [simulation, voxel, depth, floor] = linking.map((p) => finishProgram(gl, p));
     targets.forEach((b) => gl.deleteBuffer(b));
     [...simulationInputs.flat(), ...drawInputs].forEach((v) => gl.deleteVertexArray(v));
     targets = scenes.map((scene) => buffer(gl, scene));
@@ -93,7 +88,7 @@ export function createEngine(canvas, palette) {
     gl.uniform1f(u.uPush, push);
     gl.uniform3f(u.uRayOrigin, ...ray.origin);
     gl.uniform3f(u.uRay, ...ray.direction);
-    gl.uniform3fv(u.uPalette, table);
+    gl.uniform3fv(u['uPalette[0]'], table);
     gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, feedback);
     for (let step = 0; step < STEPS; step++) {
       gl.uniform4f(u.uBlast, ...(blast && step === 0 ? [...blast, 300] : [0, 0, 0, 0]));
@@ -204,30 +199,24 @@ function cubeVertices() {
   return new Float32Array(out);
 }
 
-/** Hands the shaders to the driver without waiting for it, so all programs compile side by side. */
-function startProgram(gl, vertex, fragment, outputs) {
-  const program = gl.createProgram();
-  const compiling = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].map(([type, source]) => {
+function program(gl, vertex, fragment, outputs) {
+  const p = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    return shader;
-  });
-  if (outputs) gl.transformFeedbackVaryings(program, outputs, gl.INTERLEAVED_ATTRIBS);
-  gl.linkProgram(program);
-  return { program, compiling };
-}
-
-function finishProgram(gl, { program, compiling }) {
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw new Error([...compiling.map((shader) => gl.getShaderInfoLog(shader)), gl.getProgramInfoLog(program)].join('\n'));
-  const uniforms = {};
-  for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
-    const name = gl.getActiveUniform(program, i).name.replace('[0]', '');
-    uniforms[name] = gl.getUniformLocation(program, name);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(p, shader);
   }
-  return { program, uniforms };
+  if (outputs) gl.transformFeedbackVaryings(p, outputs, gl.INTERLEAVED_ATTRIBS);
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const uniforms = {};
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+    const { name } = gl.getActiveUniform(p, i);
+    uniforms[name] = gl.getUniformLocation(p, name);
+  }
+  return { program: p, uniforms };
 }
 
 function buffer(gl, data, usage = gl.STATIC_DRAW) {
