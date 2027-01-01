@@ -33,10 +33,11 @@ export function sceneBuilders({ copy, colors: c, portrait, density }) {
       m.sprite(ME, x, 0, -26, 4, 16, me);
       [[-58, 4], [-36, 17], [-12, 26], [13, 26], [37, 17], [59, 4]].forEach(([dx, z], i) =>
         m.sprite(ROBOT, x + dx * (portrait ? 0.92 : 1), 0, z, 2, 8, robot(i === 2 ? c.red : c.ink)));
+      const home = 'home' in document.getElementById('story').dataset;
       copy[0].title.forEach((line, i) => {
         const color = i === 2 ? c.red : c.ink;
         if (portrait) m.word(line, -62, 124 - i * 26, -30, 24, 3, color);
-        else m.word(line, -136, 56 - i * 25, -16, 25, 5, color);
+        else m.word(line, home ? -152 : -136, 56 - i * 25, -16, 25, 5, color);
       });
     }),
 

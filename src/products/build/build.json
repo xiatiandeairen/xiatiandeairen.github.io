@@ -1,0 +1,32 @@
+{
+ "plain": 217,
+ "agb": 48,
+ "lines": 36482,
+ "alines": 6,
+ "log": [
+  [
+   1.28,
+   "agb: building in slot wikipedia-ios-8e07301e; xcodebuild's full output: …/feature-a/.agents/agb/output/build.log"
+  ],
+  [
+   45.72,
+   "agb: phases resolve=0.6s graph=0.3s plan=1.1s execute=36.0s"
+  ],
+  [
+   45.72,
+   "agb: top misses: Wikipedia 4"
+  ],
+  [
+   47.4,
+   "agb: results=…/feature-a/.agents/agb/output/result.xcresult"
+  ],
+  [
+   47.4,
+   "agb: products=…/feature-a/.agents/agb/output/Products"
+  ],
+  [
+   47.55,
+   "agb: ok slot=wikipedia-ios-8e07301e sync=1.1s build=44.1s cache hit=2 miss=4 errors=0 warnings=11 log=…/feature-a/.agents/agb/output/build.log"
+  ]
+ ]
+}

@@ -11,3 +11,16 @@ export const LINKS = {
   juejin: 'https://juejin.cn/user/1478207347111613',
   source: 'https://github.com/xiatiandeairen/xiatiandeairen.github.io',
 };
+
+const PAGES = {
+  home: '/',
+  film: '/film/',
+  quay: '/products/agent-quay/',
+  build: '/products/agent-build/',
+  verify: '/products/agent-verify/',
+  report: '/products/agent-verify/report/',
+};
+/** Where a page lives in a language. */
+export const address = (page, lang = 'zh') => (lang === 'en' ? '/en' : '') + PAGES[page];
+/** The same page in both languages, for `translations` on Base. */
+export const both = (page) => ({ zh: address(page), en: address(page, 'en') });

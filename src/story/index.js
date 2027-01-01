@@ -1,5 +1,6 @@
 // The director: turns scroll position into scene and progress, moves the camera, shows who is speaking.
 // Without WebGL2, with reduced motion, or after a graphics failure the page stays the still comic strip it is in HTML.
+import { theme } from '../lib/theme.js';
 import { createEngine } from './engine.js';
 import { along, clamp, dot, lookAt, mix, multiply, normalize, perspective, project, smoothstep, sub } from './math.js';
 import { cameras, cues, DARK, LIGHT, sceneBuilders } from './stage.js';
@@ -26,7 +27,7 @@ export async function play() {
   canvas.addEventListener('webglcontextlost', becomeStill);
 
   const narrow = matchMedia('(max-width: 899px)');
-  const night = matchMedia('(prefers-color-scheme: dark)');
+  const night = theme;
   const stats = { voxels: document.getElementById('voxels'), fps: document.getElementById('fps') };
   const speech = createSpeech();
   const sections = [...story.querySelectorAll('[data-scene]')];
@@ -44,7 +45,7 @@ export async function play() {
   async function rebuild() {
     const mine = ++build;
     const portrait = narrow.matches;
-    const colors = night.matches ? DARK : LIGHT;
+    const colors = night.dark ? DARK : LIGHT;
     const density = portrait || navigator.hardwareConcurrency < 6 ? 1 : 2;
     const scenes = [];
     for (const buildScene of sceneBuilders({ copy, colors, portrait, density })) {
@@ -54,6 +55,8 @@ export async function play() {
     }
     stats.voxels.textContent = engine.setScenes(scenes, colors).toLocaleString('en');
     shots = cameras(portrait);
+    // On the home page the cards stand in front of the scene, so the camera steps back.
+    if ('home' in story.dataset && !portrait) shots[0] = [-0.07, 0.15, 258, 24, -8];
     speech.setCues(cues(portrait));
   }
   await rebuild();
@@ -88,6 +91,12 @@ export async function play() {
   const sway = { x: 0, y: 0 };
   let shift = 0.02;
   let push = 0;
+  let poke; // the robot whose card is under the pointer
+  for (const card of document.querySelectorAll('[data-robot]')) {
+    const on = () => { poke = [66 + Number(card.dataset.robot), 9, 12]; pointer.stirred = 1; };
+    card.addEventListener('pointerenter', on); card.addEventListener('focus', on);
+    card.addEventListener('pointerleave', () => (poke = undefined)); card.addEventListener('blur', () => (poke = undefined));
+  }
   let ring = [0, 0, 0, 0];
   let fps = 60;
   let frames = 0;
@@ -109,8 +118,6 @@ export async function play() {
     }
 
     const { scene, progress } = position(sections);
-    // Below another section, the words wait until the canvas nearly fills the window (see home.css).
-    story.classList.toggle('arrived', story.getBoundingClientRect().top < innerHeight * 0.15);
     const wide = !narrow.matches;
     const aspect = view.width / view.height;
 
@@ -153,9 +160,16 @@ export async function play() {
       time: now / 1000,
       progress: scene === 1 ? progress * 1.05 : 1,
       door: scene === 3 ? smoothstep(0.42, 0.6, progress) : 0,
-      ray: { origin: eye, direction: rayTo([pointer.x, pointer.y]) },
+      ray: { origin: eye, direction: poke ? normalize(sub(poke, eye)) : rayTo([pointer.x, pointer.y]) },
     });
-    engine.draw({ camera: matrix, eye, ring, dark: night.matches });
+    engine.draw({ camera: matrix, eye, ring, dark: night.dark });
+    // Each card's tail points at the robot that says it.
+    for (const card of document.querySelectorAll('[data-robot]')) {
+      const [x, , z] = [66 + Number(card.dataset.robot), 0, 17];
+      const clip = project(matrix, [x, 2, z]);
+      const box = card.getBoundingClientRect();
+      card.style.setProperty('--tail', `${clamp((clip[0] / 2 + 0.5) * view.width - box.left, 26, box.width - 26)}px`);
+    }
     speech.update({ scene, progress, matrix, view, walked: walk.distance, oneAtATime: !wide });
   }
 
@@ -178,6 +192,7 @@ export async function play() {
 
 /** Which scene is on, and how far into it the reader has scrolled. */
 function position(sections) {
+  if (sections.length === 1) return { scene: 0, progress: 0.3 };
   const line = innerHeight * 0.55;
   let now = { scene: 0, progress: 0 };
   sections.forEach((section, scene) => {

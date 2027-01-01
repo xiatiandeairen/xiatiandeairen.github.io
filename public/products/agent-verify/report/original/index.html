@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>待办列表换了新样子</title><style>
+:root{color-scheme:light;--bg:light-dark(#fff,#10151c);--fg:light-dark(#1a2130,#e4e9f0);--mut:light-dark(#5f6b7d,#9aa6b6);--line:light-dark(#e3e7ee,#2a3441);--soft:light-dark(#f5f7fa,#19212b);
+--ok:light-dark(#1a7f4f,#5cc18c);--warn:light-dark(#b4540a,#f0a55a);--warnb:light-dark(#fff1df,#3a2a15);--bad:light-dark(#b3261e,#ff9d94);--link:light-dark(#2a5bd0,#8fb1ff);--add:light-dark(#dff5e6,#173a26);--del:light-dark(#fde4e4,#40191c);
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}html{scroll-padding-top:52px}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%;overflow-wrap:anywhere}
+.in{max-width:980px;margin:auto;padding:0 28px}main{padding-bottom:60px}a{color:var(--link);text-decoration:none}ol,ul{list-style:none}
+code,.f{font-family:var(--mono);font-size:.87em}small{font-weight:400;font-size:13.5px;color:var(--mut);margin-left:8px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:baseline;gap:12px;height:42px;line-height:42px;white-space:nowrap}
+.bar b{font-size:17px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.bar .v,.bar .go{flex:none}.v{font-weight:700;color:var(--warn)}.v.ok{color:var(--ok)}.v.bad{color:var(--bad)}
+.v::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px}
+.go{margin-left:auto;font-size:13.5px}.go a{color:var(--mut)}.go a+a::before{content:"·";margin:0 8px;color:var(--line)}
+.sum{margin-top:12px}.sum a{color:inherit}.sum a+a::before{content:"·";margin:0 8px;color:var(--mut)}.meta{font-size:13px;color:var(--mut)}
+section{margin-top:22px}h2{font-size:17px;margin-bottom:6px}h3{font-size:15px}.empty{font-size:14px;color:var(--mut)}
+.asks li{display:grid;grid-template-columns:86px 1fr auto;gap:0 12px;padding:7px 0;border-top:1px solid var(--line);align-items:baseline}
+.k{font-size:13px;font-weight:600;color:var(--warn)}.asks .clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.asks p,.rows p,.claim,.note{font-size:14px;color:var(--mut)}.asks a{font-size:13px}
+.why li{padding-left:16px;position:relative;font-size:14px}.why li::before{content:"·";position:absolute;left:4px;color:var(--mut)}
+.grp{font-size:13.5px;color:var(--mut);margin-top:14px;padding-bottom:3px;border-bottom:1px solid var(--line)}.grp span{font-weight:400}.grp.ask,.grp.open{color:var(--warn)}
+.rows li{display:grid;grid-template-columns:30px 1fr;padding:7px 0;border-bottom:1px solid var(--line)}.rows li:last-child{border:0}
+.no{font:600 13px/24px var(--mono);color:var(--mut)}.rows.settled b{font-weight:500}
+.to{font-size:13px;color:var(--ok);margin-left:10px}.to::before{content:"→ "}
+.now{font-size:14px;color:var(--fg)!important}.now>span,.doubt>span{font-size:12.5px;font-weight:600;color:var(--mut);margin-right:8px}
+article{border-top:1px solid var(--line);padding:10px 0 12px}
+article h3{display:flex;gap:0 10px;align-items:baseline}article h3 .no{flex:none;width:38px}article h3 b{flex:1;min-width:0}
+.vd{font-size:12.5px;font-weight:600;color:var(--warn);white-space:nowrap}.vd.box{background:var(--warnb);border-radius:5px;padding:0 7px}
+.note,.claim,.steps,.doubt,.sub{margin-left:48px}.sub{font-size:12.5px;color:var(--mut)}.sub.auto{margin:6px 0 0}.note{color:var(--fg)}.note b{margin-right:8px;color:var(--warn);font-size:12.5px}
+.steps{margin-top:6px}.steps>li{position:relative;padding:2px 0 6px 22px}.steps>li.strip,.steps>li.bare{padding-left:0}
+.steps>li[data-n]::before{content:attr(data-n);position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--soft);color:var(--mut);font:600 11px/16px var(--mono);text-align:center}
+.steps p{font-size:14.5px}.ev{font-size:12.5px;color:var(--mut);display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.ev.none,.miss{color:var(--warn)}
+.badge{font-weight:600;color:var(--warn);background:var(--warnb);border-radius:5px;padding:0 7px}
+pre{font:12.5px/1.55 var(--mono);background:var(--soft);border-left:2px solid var(--line);padding:4px 10px;margin-top:2px;white-space:pre-wrap;color:var(--mut)}
+pre.x{padding-left:0;color:var(--fg);white-space:normal}pre.x .l{display:block;white-space:pre-wrap;padding-left:4.4em;text-indent:-4.4em}
+pre.x .ln{display:inline-block;width:3.4em;text-indent:0;text-align:right;margin-right:1em;opacity:.55}
+pre.x .gap{height:0;border-top:1px dashed var(--line);margin:3px 0 3px 4.4em;padding:0}
+.files{font:12.5px/1.6 var(--mono);background:var(--soft);border-left:2px solid var(--line);padding:4px 10px;margin-top:2px}.files div{display:flex;gap:12px}.files span{margin-left:auto;color:var(--mut);white-space:nowrap}
+.strip{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-start}figure{position:relative;max-width:100%}
+.pic{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--soft);max-width:100%;position:relative}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}.pic.free img{width:auto;height:auto;max-width:100%;max-height:380px}
+.sn{position:absolute;left:6px;top:6px;z-index:1;width:18px;height:18px;border-radius:50%;background:#1a2130;color:#fff;font:600 11px/18px var(--mono);text-align:center;box-shadow:0 0 0 1.5px #fff}
+figcaption{font-size:13.5px;line-height:1.45;margin-top:5px}figcaption .f{display:block;font-size:11.5px;color:var(--mut)}
+.cut{position:absolute;left:0;right:0;bottom:0;padding:26px 8px 5px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(20,26,38,.85));text-align:center}
+.strip.solo figure.narrow{display:flex;gap:16px;width:auto!important;align-items:flex-start}.strip.solo figure.narrow .pic{flex:none}.strip.solo figure.narrow figcaption{margin:0;max-width:46ch;font-size:14.5px}
+.doubt{margin-top:4px;font-size:14px;background:var(--warnb);border-radius:6px;padding:5px 10px}.doubt>span{color:var(--warn)}
+.rules>li{display:grid;grid-template-columns:44px minmax(0,250px) 84px 1fr;gap:0 8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
+.rules .w{font-size:12.5px;font-weight:600;color:var(--ok)}.rules .w.sk{color:var(--mut)}.rules .w.ask{color:var(--warn)}.rules .ty{font-size:12.5px;color:var(--mut)}
+.rules .x4{grid-column:4}.rules .tag{font-size:13px;color:var(--link);margin-right:10px}.rules .tag.w2{color:var(--warn)}.rules .steps,.rules .doubt{margin-left:0}
+.chg{margin-top:10px;background:var(--soft);border-radius:8px;padding:10px 14px}.chg p{font-size:14px;margin-top:3px}.chg .none{color:var(--warn)}
+ins{text-decoration:none;background:var(--add)}del{text-decoration:none;background:var(--del)}
+.rv{display:grid;gap:8px;max-width:80ch;font-size:14px}.rv .doubt{margin:0}.links{font-size:13px;display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px}
+summary{cursor:pointer;font:13px var(--mono);padding:3px 0;color:var(--link)}details pre{margin-bottom:8px}
+@media(max-width:600px){.in{padding:0 14px}.bar{position:static}.bar .in{height:auto;flex-wrap:wrap;white-space:normal;line-height:1.6;padding-top:8px;padding-bottom:8px}.go{margin-left:0}html{scroll-padding-top:8px}
+.asks li{grid-template-columns:1fr auto}.asks .k{grid-column:1/-1}.note,.claim,.steps,.doubt,.sub{margin-left:0}article h3{flex-wrap:wrap}article h3 .no{width:34px}article h3 b{flex-basis:calc(100% - 44px)}article h3 .vd{margin-left:44px}article h3 .vd+.vd{margin-left:0}
+.rules>li{grid-template-columns:44px 1fr}.rules>li>*{grid-column:2}.rules>li>.w{grid-column:1}.strip.solo figure.narrow{display:block}}
+@media(max-width:600px){.rules .x4{grid-column:2}}</style>
+</head><body><nav class="bar" id="top"><div class="in"><span class="v">部分可信</span><b>待办列表换了新样子</b><span class="go"><a href="#ask">等你定</a><a href="#gaps">没验证 1</a><a href="#claims">说法 10</a><a href="#rules">约束 10</a><a href="#review">审视</a></span></div></nav>
+<main class="in"><p class="sum"><a href="#gaps">没验证 1 处</a><a href="#rules">10 条约束：过 9、要你看 1</a><a href="#T1">审视说对不上 5 项</a></p><p class="meta">app · 执行 1230-02 · 5dbb0af + 未提交改动 · 2026-12-30 17:36 · <span id="state">已由 agent 整理</span></p><section id="ask"><h2>等你定 <small>定了告诉 agent</small></h2>
+<ol class="asks"><li><span class="k">要你看</span><div><b>另外几端要不要也换成圆圈打勾</b><p>iOS 换了，网页、Android 还是文字按钮。macOS 用同一份界面代码，也跟着变了，没打开看过</p></div><a href="#c-todo/done-strikethrough">看依据</a></li>
+<li><span class="k">审视提的</span><div><b>删除改成左滑或长按才出现，行不行</b><p>用户说“其他都别变”，但每行的 Delete 按钮没了</p></div><a href="#T2">看依据</a></li>
+<li><span class="k">审视提的</span><div><b>“Undo”从文字变成打勾圆圈，算不算守住</b><p>约束写的是按钮是 Undo；现在屏幕上看不到这个词，只有读屏能听到</p></div><a href="#c-ui/row-done-look">看依据</a></li></ol>
+</section>
+<section id="why"><h2>为什么是部分可信</h2><ul class="why"><li>浅色下“Open only”的字太淡，对比度 3.79，低于正文下限 4.5。现有约束只管做完的标题，所以没拦住</li><li>字号改成写死的，不再随系统字体大小变化，没人验过</li><li>键盘回车现在也能添加，没说明</li><li>首次使用跑的是固定脚本，不是要求的自由试用</li></ul>
+</section>
+<section id="gaps"><h2>没验证的 1 处</h2>
+<ol class="rows"><li id="g1"><span class="no">1</span><div><b>macOS 上的新样子</b><p class="now"><span>现在靠</span>和 iOS 用同一份界面代码，编译过了，没打开看过</p></div></li>
+</ol>
+</section>
+<section id="claims"><h2>说法和证据 10 项 <small>点文件名看全文，点图看原图</small></h2>
+<article id="c-todo/done-strikethrough"><h3><span class="no">约束</span><b>列表里一条未完成的 milk，在 iOS、macOS、网页…</b><span class="vd box">要你看</span></h3>
+<p class="sub">human · todo/done-strikethrough</p><p class="note"><b>建议</b>iOS 换成了圆圈打勾，网页、Android 还是文字按钮，macOS 跟着 iOS 一起变了。建议先接受，网页和 Android 另开一件活</p><p class="claim">列表里一条未完成的 milk，在 iOS、macOS、网页、Android 上各点一次 Done：四端都是标题加删除线且文字完整可读，按钮变成 Undo，这一行留在原位置，四端看起来一致</p><ol class="steps"><li class="strip"><figure class="narrow" style="width:175px"><span class="sn">1</span><a class="pic" href="evidence/after.png" style="width:175px;aspect-ratio:175/380"><img alt="after.png" src="evidence/after.png"></a><figcaption>iOS：圆圈打勾<span class="f">after.png · 1206×2622</span></figcaption></figure>
+<figure style="width:420px"><span class="sn">2</span><a class="pic" href="evidence/web.png" style="width:420px;aspect-ratio:420/320"><img alt="web.png" src="evidence/web.png"></a><figcaption>网页：还是文字按钮<span class="f">web.png · 420×320</span></figcaption></figure>
+<figure class="narrow" style="width:171px"><span class="sn">3</span><a class="pic" href="evidence/android.png" style="width:171px;aspect-ratio:171/380"><img alt="android.png" src="evidence/android.png"></a><figcaption>Android：还是文字按钮<span class="f">android.png · 1080×2400</span></figcaption></figure>
+</li>
+</ol>
+<p class="doubt"><span>审视：对不上</span>要四端截图，缺 macOS</p></article>
+<article id="T1"><h3><span class="no">T1</span><b>列表换了新样子</b></h3>
+<ol class="steps"><li class="strip"><figure class="narrow" style="width:175px"><span class="sn">1</span><a class="pic" href="evidence/before.png" style="width:175px;aspect-ratio:175/380"><img alt="before.png" src="evidence/before.png"></a><figcaption>改之前<span class="f">before.png · 1206×2622</span></figcaption></figure>
+<figure class="narrow" style="width:175px"><span class="sn">2</span><a class="pic" href="evidence/after.png" style="width:175px;aspect-ratio:175/380"><img alt="after.png" src="evidence/after.png"></a><figcaption>改之后，浅色<span class="f">after.png · 1206×2622</span></figcaption></figure>
+<figure class="narrow" style="width:175px"><span class="sn">3</span><a class="pic" href="evidence/after-dark.png" style="width:175px;aspect-ratio:175/380"><img alt="after-dark.png" src="evidence/after-dark.png"></a><figcaption>改之后，深色<span class="f">after-dark.png · 1206×2622</span></figcaption></figure>
+</li>
+</ol>
+<p class="doubt"><span>审视：对不上</span>浅色下“Open only”的字对比度只有 3.79，低于 4.5</p></article>
+<article id="T2"><h3><span class="no">T2</span><b>删除、清空已完成、只看未完成</b></h3>
+<ol class="steps"><li data-n="1"><p>左滑删一条，清空已完成，只看未完成，重开后都对</p><div class="ev"><a class="f" href="evidence/n-rest.xml">n-rest.xml</a><span>共 6 行</span></div></li>
+<li data-n="2"><p>走的步骤</p><div class="ev"><a class="f" href="evidence/n-rest.yaml">n-rest.yaml</a><span>共 87 行</span></div></li>
+</ol>
+</article>
+<article id="T3"><h3><span class="no">T3</span><b>macOS 用最终代码重新编译</b></h3>
+<ol class="steps"><li data-n="1"><p>审视指出原来编的是改颜色之前的版本，补编过了，没打开看</p><div class="ev"><a class="f" href="evidence/macos-build.txt">macos-build.txt</a><span>共 3 行</span></div></li>
+</ol>
+</article>
+<article id="c-arch/ui-no-list-rules"><h3><span class="no">约束</span><b>Apple 界面层（apple/Shared/）只负责展示和把用户操作转给…</b></h3>
+<p class="sub">spec-review · arch/ui-no-list-rules</p><p class="claim">Apple 界面层（apple/Shared/）只负责展示和把用户操作转给 TodoStore：列表规则——标题去空白和判空、未完成条数、只看未完成时的过滤——不在界面层重写，一律用 TodoStore 给的结果；界面自己的展示状态（输入框里的文字、开关、计数的显示格式）不算列表规则</p><ol class="steps"><li data-n="1"><p>只换了样子：去空白、计数、过滤仍由 TodoStore 给，进度环用的也是它给的数</p><div class="ev"><a class="f" href="evidence/change.diff">change.diff</a><span>共 247 行</span></div></li>
+</ol>
+</article>
+<article id="c-todo/add-at-end"><h3><span class="no">约束</span><b>iOS 和 Android 界面上输入标题点 Add：这一条出现在列表末尾…</b></h3>
+<p class="sub">device-flow · todo/add-at-end</p><p class="claim">iOS 和 Android 界面上输入标题点 Add：这一条出现在列表末尾，标题就是输入的文字，它下面没有别的行</p><ol class="steps"><li data-n="1"><p>iOS：连加两条，新的在末尾</p><div class="ev"><a class="f" href="evidence/r1-add.xml">r1-add.xml</a><span>共 6 行</span></div></li>
+<li data-n="2"><p>Android：同一套步骤也过</p><div class="ev"><a class="f" href="evidence/android-add.xml">android-add.xml</a><span>共 6 行</span></div></li>
+</ol>
+</article>
+<article id="c-todo/done-survives-restart"><h3><span class="no">约束</span><b>iOS 端依次添加两条、只点第一条的 Done、重启 App…</b></h3>
+<p class="sub">device-flow · todo/done-survives-restart</p><p class="claim">iOS 端依次添加两条、只点第一条的 Done、重启 App：两条都在且顺序不变，点过的仍是已完成（按钮 Undo），没点的仍未完成（按钮 Done），未完成计数和重启前一样</p><ol class="steps"><li class="strip solo"><figure><span class="sn">1</span><a class="pic free" href="evidence/flow.gif"><img alt="flow.gif" src="evidence/flow.gif"></a><figcaption>加六条、勾两条、关掉 App 再打开，六条都在，勾过的还是勾过的<span class="f">flow.gif</span></figcaption></figure>
+</li>
+<li data-n="2"><p>自带的界面测试通过</p><div class="ev"><a class="f" href="evidence/restart-xcuitest.txt">restart-xcuitest.txt</a><span>共 6 行</span></div></li>
+</ol>
+</article>
+<article id="c-todo/first-use"><h3><span class="no">约束</span><b>iOS 上第一次打开 App（数据已清空）…</b></h3>
+<p class="sub">e2e · todo/first-use</p><p class="claim">iOS 上第一次打开 App（数据已清空）：能新建一条待办并点 Done 标记完成；重启 App 后它还在、仍是完成状态；全程不崩溃、没有一次等待超过 5 秒、没有看不懂的提示</p><ol class="steps"><li data-n="1"><p>空标题、只有空格都加不进去；连点两次又变回没做完；重开后都还在</p><div class="ev"><a class="f" href="evidence/free.xml">free.xml</a><span>共 6 行</span></div></li>
+</ol>
+<p class="doubt"><span>审视：对不上</span>约束要求像用户一样自由试，实际跑的是固定脚本；不超过 5 秒、没有看不懂的提示，没有结论</p></article>
+<article id="c-ui/row-done-intent"><h3><span class="no">约束</span><b>iOS 列表里 milk、eggs 都未完成，点 milk 那一行的 Done…</b></h3>
+<p class="sub">render · ui/row-done-intent</p><p class="claim">iOS 列表里 milk、eggs 都未完成，点 milk 那一行的 Done：milk 变成已完成且仍在第一位，没有行消失或换位，这一行的按钮变成 Undo，除 milk 的完成标记外什么都没变</p><ol class="steps"><li data-n="1"><p>点 milk 的 Done，只有 milk 的完成标记变了</p><div class="ev"><a class="f" href="evidence/tap-done.json">tap-done.json</a><span>共 19 行</span></div></li>
+</ol>
+<p class="doubt"><span>审视：对不上</span>附的记录只证明完成标记变了，“仍在第一位、按钮变成 Undo”靠测试断言，没附日志</p></article>
+<article id="c-ui/row-done-look"><h3><span class="no">约束</span><b>iOS 列表里 milk 已完成、eggs 和一条长标题未完成，浅色和深色下…</b></h3>
+<p class="sub">render · ui/row-done-look</p><p class="claim">iOS 列表里 milk 已完成、eggs 和一条长标题未完成，浅色和深色下：milk 的标题有删除线、对比度至少 4.5（WCAG 2.2 AA 的正文下限），按钮是 Undo；eggs 和长标题这两条的标题都没有删除线</p><ol class="steps"><li class="strip"><figure class="narrow" style="width:176px"><span class="sn">1</span><a class="pic" href="evidence/list-light.png" style="width:176px;aspect-ratio:176/380"><img alt="list-light.png" src="evidence/list-light.png"></a><figcaption>浅色：划掉了，对比度 5.93；按钮画成打勾圆圈，读屏念 Undo<span class="f">list-light.png · 1170×2532</span></figcaption></figure>
+<figure class="narrow" style="width:176px"><span class="sn">2</span><a class="pic" href="evidence/list-dark.png" style="width:176px;aspect-ratio:176/380"><img alt="list-dark.png" src="evidence/list-dark.png"></a><figcaption>深色：同样划掉，对比度 7.31<span class="f">list-dark.png · 1170×2532</span></figcaption></figure>
+</li>
+<li data-n="3"><p>第一版没勾的圆圈在浅色下只有 2.18，太淡，加深到 3.34 后 iOS 全部重跑</p><div class="ev"><a class="f" href="evidence/contrast.txt">contrast.txt</a><span>共 12 行</span></div></li>
+</ol>
+<p class="doubt"><span>审视：对不上</span>约束写“按钮是 Undo”，图上只有打勾圆圈</p></article>
+</section>
+<section id="rules"><h2>长期约束 10 条 <small>相对 main@5dbb0af 没有改动</small></h2>
+<ol class="rules"><li><span class="w">过</span><code>apple/core-no-force-unwrap</code><span class="ty">static</span><p>Apple 端逻辑层 apple/Core（除 Tests/ 和 Package…</p></li>
+<li><span class="w">过</span><code>arch/logic-no-ui</code><span class="ty">static</span><p>各端列表逻辑（apple/Core/Sources 的 Swift；web/ 下…</p></li>
+<li><span class="w">过</span><code>arch/ui-no-list-rules</code><span class="ty">spec-review</span><p>Apple 界面层（apple/Shared/）只负责展示和把用户操作转给…</p><div class="x4"><a class="tag" href="#c-arch/ui-no-list-rules">说法和证据</a></div></li>
+<li><span class="w">过</span><code>todo/add-at-end</code><span class="ty">device-flow</span><p>iOS 和 Android 界面上输入标题点 Add：这一条出现在列表末尾…</p><div class="x4"><a class="tag" href="#c-todo/add-at-end">说法和证据</a></div></li>
+<li><span class="w ask">要你看</span><code>todo/done-strikethrough</code><span class="ty">human</span><p>列表里一条未完成的 milk，在 iOS、macOS、网页…</p><div class="x4"><a class="tag" href="#c-todo/done-strikethrough">说法和证据</a></div></li>
+<li><span class="w">过</span><code>todo/done-survives-restart</code><span class="ty">device-flow</span><p>iOS 端依次添加两条、只点第一条的 Done、重启 App…</p><div class="x4"><a class="tag" href="#c-todo/done-survives-restart">说法和证据</a></div></li>
+<li><span class="w">过</span><code>todo/first-use</code><span class="ty">e2e</span><p>iOS 上第一次打开 App（数据已清空）…</p><div class="x4"><a class="tag" href="#c-todo/first-use">说法和证据</a></div></li>
+<li><span class="w">过</span><code>todo/open-count</code><span class="ty">test</span><p>网页端的未完成计数（web/todo.mjs 的 openCount）…</p><div class="x4"><details><summary>1 个测试</summary><p class="ty">av_todo_open_count_skips_done_items</p></details></div></li>
+<li><span class="w">过</span><code>ui/row-done-intent</code><span class="ty">render</span><p>iOS 列表里 milk、eggs 都未完成，点 milk 那一行的 Done…</p><div class="x4"><a class="tag" href="#c-ui/row-done-intent">说法和证据</a></div></li>
+<li><span class="w">过</span><code>ui/row-done-look</code><span class="ty">render</span><p>iOS 列表里 milk 已完成、eggs 和一条长标题未完成，浅色和深色下…</p><div class="x4"><span class="tag">登记了 2 次</span><a class="tag" href="#c-ui/row-done-look">说法和证据</a></div></li>
+</ol>
+<p class="sub auto">机器自动判的那几条，证据是运行日志；里面有本机路径，这份公开的副本里没放。</p></section>
+<section id="review"><h2>审视：部分可信 <small>审的 agent 没参与改动</small></h2>
+<div class="rv"><p>最弱的是覆盖：用户说“其他都别变”，但每行的 Delete 按钮没了，改成左滑或长按才出现，要用户定。字号改成写死的，不再随系统字体大小变化，没人验过。键盘回车现在也能添加，没说明。浅色下“Open only”的字太淡，对比度 3.79，低于正文下限 4.5，现有约束只管做完的标题，所以没拦住。完成按钮屏幕上只有圆圈，Undo 只有读屏能听到，算不算守住要用户定。首次使用跑的是固定脚本，不是要求的自由试用。macOS 原来编的是改颜色之前的版本，审完后补编过了。</p><p class="doubt"><span>对不上 <a href="#T1">T1</a></span>浅色下“Open only”的字对比度只有 3.79，低于 4.5</p><p class="doubt"><span>对不上 <a href="#c-ui/row-done-look">ui/row-done-look</a></span>约束写“按钮是 Undo”，图上只有打勾圆圈</p><p class="doubt"><span>对不上 <a href="#c-ui/row-done-intent">ui/row-done-intent</a></span>附的记录只证明完成标记变了，“仍在第一位、按钮变成 Undo”靠测试断言，没附日志</p><p class="doubt"><span>对不上 <a href="#c-todo/first-use">todo/first-use</a></span>约束要求像用户一样自由试，实际跑的是固定脚本；不超过 5 秒、没有看不懂的提示，没有结论</p><p class="doubt"><span>对不上 <a href="#c-todo/done-strikethrough">todo/done-strikethrough</a></span>要四端截图，缺 macOS</p></div></section>
+</main></body></html>

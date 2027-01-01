@@ -1,0 +1,2 @@
+/* Same page rules. Green has proof, amber is still owed. */
+html[data-tool='verify'] { --wash: light-dark(#e6f1ea, #0e1d16); --ink: light-dark(#123327, #e5f2eb); --sub: light-dark(#47665a, #9ab8aa); --line: light-dark(#cbdfd4, #27473a); --term: light-dark(#f9fcfa, #14281f); --use: light-dark(#14734d, #5dcf99); --useb: light-dark(#23915f, #259463); --btn: light-dark(#123327, #e5f2eb); --bg: light-dark(#fff, #0a140f); --btnt: light-dark(#fff, #123327); --pick: light-dark(#fff, #244639); }

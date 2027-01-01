@@ -32,7 +32,7 @@ const kind = (line: string) => (line.startsWith('+') ? 'added' : 'removed');
           <article class:list={['fix', i === 0 && 'on']}>
             <Robot says={fix[lang].say} />
             <p>{fix[lang].why}</p>
-            <pre><span class="file"><a href={`https://github.com/${fix.repo}/pull/${fix.number}`}>#{fix.number}</a> {fix.file}</span>{fix.diff.split('\n').map((line) => <span class={kind(line)}>{line}</span>)}</pre>
+            <pre><span class="file"><a href={`https://github.com/${fix.repo}/pull/${fix.number}`}>#{fix.number}</a> {fix.file.split(/(?<=\/)/).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</span>{fix.diff.split('\n').map((line) => <span class={kind(line)}>{line}</span>)}</pre>
           </article>
         ))}
       </div>

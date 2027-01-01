@@ -1,4 +1,6 @@
 .masthead nav { display: flex; justify-content: space-between; padding-block: 22px; font-size: 15px; }
+.masthead .right { display: flex; align-items: center; gap: 24px; }
+.masthead nav { align-items: center; }
 .masthead nav a { text-decoration: none; padding-block: 10px; }
 .masthead h1 { padding-top: clamp(40px, 6vw, 96px); font-size: clamp(36px, 5.4vw, 80px); line-height: 1.06; letter-spacing: -0.045em; font-weight: 600; text-wrap: balance; }
 .masthead .by { padding-block: 28px clamp(32px, 4vw, 56px); color: var(--sub); }
@@ -54,3 +56,5 @@
   .prose { font-size: 18px; }
   .loud ~ .prose > p:first-child { font-size: 21px; }
 }
+
+@media (max-width: 899px) { .shelf-list li > a { padding-block: 6px; } }

@@ -1,0 +1,95 @@
+---
+import '../styles/home.css';
+import '../styles/opening.css';
+import '../styles/lower.css';
+import { home } from '../copy/home.js';
+import { address, both, LINKS, SITE } from '../data/site.js';
+import { gh, main, more, TOTAL } from '../data/tools.js';
+import Base from '../layouts/Base.astro';
+import Help from './Help.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import Upstream from './Upstream.astro';
+
+const { lang } = Astro.props as { lang: 'zh' | 'en' };
+const copy = home[lang];
+const { end } = copy;
+---
+
+<Base title={copy.title} description={copy.line} lang={lang} card={`/cards/home${lang === 'en' ? '-en' : ''}.png`} translations={both('home')}>
+  <style is:inline slot="head">@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  {/* Before the first paint, so the page never switches from the still to the scene in front of the reader. */}
+  <script is:inline slot="head">
+    if ('WebGL2RenderingContext' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const { classList } = document.documentElement;
+      classList.add('live');
+      // The page's own script never arrived: show the stills.
+      addEventListener('load', () => classList.contains('ready') || classList.remove('live'));
+    }
+  </script>
+
+  <nav class="top-nav"><div class="wrap">
+    <a href="#first">{SITE[lang].name}</a>
+    <div>
+      <a href="#more">{copy.nav.all(TOTAL)}</a>
+      <a href="#upstream" class="wide">{copy.nav.upstream}</a>
+      <a href={address('home', lang === 'en' ? 'zh' : 'en')} hreflang={lang === 'en' ? 'zh' : 'en'} id="en">{copy.nav.other}</a>
+      <ThemeToggle lang={lang} />
+    </div>
+  </div></nav>
+
+  <main class={`p p-b p-${lang}`}>
+    <header class="first" id="first">
+      <div id="story" data-home>
+        <div id="speech" aria-hidden="true"></div>
+        <div class="frozen" role="img" aria-label={copy.canvas}></div>
+        <canvas role="img" aria-label={copy.canvas}></canvas>
+        <div class="scenes"><section class="scene" data-scene="0"><h1 class="hidden-text">{copy.scenes[0].title.join(' ')}</h1></section></div>
+        <div class="subtitle"><p id="subtitle"></p></div>
+        <div class="hud"><span id="voxels"></span><span id="fps"></span></div>
+        <script type="application/json" id="story-copy" is:inline set:html={JSON.stringify({ scenes: copy.scenes, yells: copy.yells })} />
+      </div>
+      <div class="wrap over">
+        <div class="sayline">
+          <p class="line">{copy.line}</p>
+          <a class="rest8" href="#more">{copy.more.link(more.length)}</a>
+          <p class="act"><a href={`mailto:${LINKS.mail}`}>{LINKS.mail}</a><a class="film" href={address('film', lang)}>{copy.film.link}</a></p>
+        </div>
+        <div class="cards" id="tools">
+          {main.map(({ id, name, robot }) => <a href={address(id, lang)} data-robot={robot} id={`t-${id}`}><b>“{copy.tools[id].yell}”</b><strong>{name} <i aria-hidden="true">→</i></strong><span>{copy.tools[id].text}</span></a>)}
+        </div>
+      </div>
+    </header>
+
+    <section class="rest" id="more"><div class="wrap">
+      <h2>{copy.more.heading}</h2>
+      <ul class="index">{more.map((tool) => <li><a href={gh(tool.name)}><b>{tool.name}</b><span>{tool[lang]}</span><i aria-hidden="true">→</i></a></li>)}</ul>
+    </div></section>
+
+    {'help' in copy && <div id="helpbox"><Help copy={copy.help} /></div>}
+    <Upstream copy={copy.upstream} lang={lang} />
+  </main>
+
+  <footer id="end" class="end"><div class="wrap">
+    <h2>{end.heading[0]}<br />{end.heading[1]}</h2>
+    <a class="mail" href={`mailto:${LINKS.mail}`}>{LINKS.mail}</a>
+    {'hire' in end && <p class="hire">{end.hire}</p>}
+    <div class="links">
+      <a href={LINKS.github}>GitHub</a><a href={LINKS.x}>X</a><a href={LINKS.linkedin}>LinkedIn</a><a href={LINKS.juejin}>{end.juejin}</a><a href="/archive/" hreflang="zh">{end.archive}</a><a href={LINKS.source}>{end.source}</a>
+      <span>{end.who}</span>
+    </div>
+    <span class="says">{end.say}</span>
+  </div></footer>
+
+  <script>
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href^=http]')) a.target = '_blank';
+    const root = document.documentElement;
+    root.classList.add('ready');
+    if (root.classList.contains('live'))
+      import('../story/index.js').then((m) => m.play()).catch((error) => { console.error(error); root.classList.remove('live'); });
+    const picks = [...document.querySelectorAll('.picker button')], fixes = [...document.querySelectorAll('.fix')];
+    picks.forEach((button, i) => button.addEventListener('click', () => {
+      picks.forEach((other, j) => other.setAttribute('aria-pressed', String(i === j)));
+      fixes.forEach((fix, j) => fix.classList.toggle('on', i === j));
+    }));
+  </script>
+</Base>

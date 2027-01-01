@@ -44,5 +44,11 @@ const textOf = (line: string | { boss: string }) => (typeof line === 'string' ? 
       <span class="hint">{copy.hud.hint}</span>
     </div>
   </div>
+  <script>
+    // The stills follow the visitor's own pick of light or dark, not only the system.
+    import { theme } from '../lib/theme.js';
+    const follow = () => { for (const s of document.querySelectorAll<HTMLSourceElement>('#story picture source')) s.media = document.documentElement.dataset.theme ? (theme.dark ? 'all' : 'not all') : '(prefers-color-scheme: dark)'; };
+    follow(); theme.addEventListener('change', follow);
+  </script>
   <script type="application/json" id="story-copy" is:inline set:html={JSON.stringify({ scenes: copy.scenes, yells: copy.yells })} />
 </div>

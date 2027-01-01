@@ -1,9 +1,11 @@
 ---
 import Robot from '../components/Robot.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="404" description="这一页不在了">
+  <nav class="wrap"><ThemeToggle /></nav>
   <main class="wrap">
     <Robot says="这页不归我管" width={96} />
     <h1 class="mono">404</h1>
@@ -14,6 +16,7 @@ import Base from '../layouts/Base.astro';
 </Base>
 
 <style>
+  nav { position: absolute; inset: 0 0 auto; padding-block: 22px; display: flex; justify-content: flex-end; }
   main { display: grid; align-content: center; gap: 20px; min-height: 100svh; padding-block: 48px; }
   h1 { font-size: clamp(90px, 20vw, 260px); line-height: 0.9; letter-spacing: -0.07em; font-weight: 500; color: var(--acc); }
 </style>

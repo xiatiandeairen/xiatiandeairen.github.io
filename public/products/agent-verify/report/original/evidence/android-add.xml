@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="Android 模拟器" tests="1" failures="0" time="28.819" timestamp="2026-12-30T17:24:24">
+    <testcase id="r1-add" name="r1-add" classname="r1-add" file="e2e/r1-add.yaml" time="28.81" timestamp="2026-12-30T17:24:24" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

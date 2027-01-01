@@ -1,0 +1,33 @@
+---
+import '../styles/home.css';
+import { home } from '../copy/home.js';
+import { address, both } from '../data/site.js';
+import Base from '../layouts/Base.astro';
+import Story from './Story.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const { lang } = Astro.props as { lang: 'zh' | 'en' };
+const copy = home[lang];
+---
+
+<Base title={copy.film.title} description={copy.film.description} lang={lang} card={`/cards/home${lang === 'en' ? '-en' : ''}.png`} translations={both('film')}>
+  <script is:inline slot="head">
+    if ('WebGL2RenderingContext' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const { classList } = document.documentElement;
+      classList.add('live');
+      // The page's own script never arrived: show the stills.
+      addEventListener('load', () => classList.contains('ready') || classList.remove('live'));
+    }
+  </script>
+  <style is:inline slot="head">@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <nav class="top-nav" style="position:fixed"><div class="wrap"><a href={address('home', lang)} id="back">{copy.film.back}</a><ThemeToggle lang={lang} /></div></nav>
+  <main><Story copy={copy} lang={lang} heading="h1" /></main>
+  <script>
+    // Came from this site: go back to where they were. Opened directly: the link leads home.
+    document.getElementById('back')!.addEventListener('click', (e) => { if (document.referrer.startsWith(location.origin) && history.length > 1) { e.preventDefault(); history.back(); } });
+    const root = document.documentElement;
+    root.classList.add('ready');
+    if (root.classList.contains('live'))
+      import('../story/index.js').then((m) => m.play()).catch((error) => { console.error(error); root.classList.remove('live'); });
+  </script>
+</Base>

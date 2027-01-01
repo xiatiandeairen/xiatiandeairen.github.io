@@ -1,0 +1,19 @@
+{
+  "action" : "done-milk",
+  "driven" : true,
+  "hosted" : true,
+  "page" : "list",
+  "state_changes" : [
+    {
+      "after" : "true",
+      "before" : "false",
+      "path" : "items[0].done"
+    }
+  ],
+  "target" : "item_toggle on milk",
+  "unasserted" : [
+
+  ],
+  "version" : 1,
+  "via" : "accessibilityActivate"
+}

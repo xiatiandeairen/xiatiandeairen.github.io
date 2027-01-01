@@ -1,0 +1,6 @@
+结果包摘要（xcresulttool）
+title: Test - MultiTodo-iOS
+result: Passed
+passedTests: 1
+failedTests: 0
+skippedTests: 0

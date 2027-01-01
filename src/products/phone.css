@@ -1,0 +1,33 @@
+/* Phones: the product comes before the install command, because nobody runs brew on a phone. Nothing here changes what desktop shows. */
+@media (max-width: 699px) {
+  html[data-tool][lang] .hero .in { display: flex; flex-direction: column; align-items: stretch; gap: 0; } html[data-tool][lang] .pitch { display: contents; }
+  html[data-tool][lang] .hero .stage { order: 1; margin-top: 22px; } html[data-tool][lang] .hero .how { order: 2; margin-top: 14px; } html[data-tool][lang] .hero .get { order: 3; margin-top: 22px; }
+  html[data-tool][lang] main:not(.rep) > section:not(.hero) { padding-block: 54px; }
+
+  /* An odd number of things is a list, not a grid with a hole in it. */
+  html[data-tool][lang] .tiles:has(> li:last-child:nth-child(odd)) { grid-template-columns: minmax(0, 1fr); } html[data-tool][lang] .tiles:has(> li:last-child:nth-child(odd)) li { display: grid; grid-template-columns: 26px auto minmax(0, 1fr); gap: 0 12px; align-items: center; min-height: 54px; padding: 8px 14px; } html[data-tool][lang] .tiles:has(> li:last-child:nth-child(odd)) svg { margin: 0; } html[data-tool][lang] .tiles:has(> li:last-child:nth-child(odd)) span { text-align: right; }
+  html[data-tool][lang] .foot { padding-block: 14px 26px; } html[data-tool][lang] .foot .in { display: grid; gap: 0; } html[data-tool][lang] .foot a { position: relative; padding: 14px 32px 14px 0; line-height: 1.5; } html[data-tool][lang] .foot a + a { border-top: 1px solid var(--line); } html[data-tool][lang] .foot a::after { content: '→'; position: absolute; right: 2px; top: 50%; translate: 0 -50%; }
+
+  /* agent-quay: the two numbers stand above the curves, not on them. */
+  html[data-tool][lang] .hero .plot:has(.fin) { height: auto; padding-top: 62px; } html[data-tool][lang] .plot:has(.fin) svg { height: 124px; } html[data-tool][lang] .plot:has(.fin) .head { top: 62px; } html[data-tool][lang] .plot .bad { top: 2px; } html[data-tool][lang] .plot .ok { top: 2px; left: 50% !important; padding-left: 0; } html[data-tool][lang] .plot p:not(.fin) span { font-size: 13px !important; }
+
+  html[data-tool][lang] .curve figcaption { padding-block: 8px 4px; min-height: 48px; }
+
+  /* agent-build: one line of output stays one line; only the last, the result, is shown whole. */
+  html[data-tool][lang] #term { white-space: pre; } html[data-tool][lang] #term p { white-space: pre; text-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 0; text-indent: 0; } html[data-tool][lang] #term .nw { white-space: inherit; }
+
+  html[data-tool][lang] #term p.ok { white-space: pre-wrap; text-wrap: wrap; }
+
+  /* agent-verify: the screen and what is being said about it are read together, so they sit side by side. */
+  html[data-tool][data-tool='verify'] { --s: 0.68; } html[data-tool][lang] #stage:has(.phone) { display: grid; grid-template-columns: calc(272px * var(--s)) minmax(0, 1fr); gap: 14px; }
+  html[data-tool][lang] .phone { width: auto; margin: 0; padding: calc(7px * var(--s)); border-radius: calc(45px * var(--s)); } html[data-tool][lang] .screen { border-radius: calc(38px * var(--s)); } html[data-tool][lang] .steps { grid-row: 2; grid-column: 1 / -1; margin: 0; }
+  html[data-tool][lang] .notes { align-self: center; } html[data-tool][lang] .notes a { display: block; padding: 10px 0; } html[data-tool][lang] .notes b, html[data-tool][lang] .notes .sub { white-space: normal; text-wrap: balance; } html[data-tool][lang] .notes b { font-size: 14.5px; line-height: 1.35; } html[data-tool][lang] .notes p { margin-top: 3px; } html[data-tool][lang] .notes .sub { font-size: 13px; }
+
+  html[data-tool][lang] .sheet .deliver { border-radius: 0 0 12px 12px; }
+
+  /* The report: shots two by two, and the number no longer sits on the clock. */
+  html[data-tool][lang] .rep .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; } html[data-tool][lang] .rep .strip figure:only-child .pic.free { width: 60%; } html[data-tool][lang] .rep .strip:has(> figure:nth-child(3):last-child) { display: flex; flex-wrap: nowrap; gap: 12px; overflow: auto hidden; scroll-snap-type: x proximity; margin: 0 -18px 0 -8px; padding: 8px 18px 8px 8px; } html[data-tool][lang] .rep .strip:has(> figure:nth-child(3):last-child) figure { flex: 0 0 44%; scroll-snap-align: start; scroll-margin-left: 8px; } html[data-tool][lang] .rep .steps { margin-top: 16px; } html[data-tool][lang] .rep .strip .pic { width: 100% !important; height: auto !important; } html[data-tool][lang] .rep .strip .pic img { height: auto; } html[data-tool][lang] .rep .strip .pic.free { width: 100%; } html[data-tool][lang] .rep .pic.free img { width: 100%; } html[data-tool][lang] .rep .sn { left: -7px; top: -7px; }
+  html[data-tool][lang] .half li code .wd { white-space: nowrap; }
+}
+@media (min-width: 700px) { html[data-tool][lang] .half li code wbr { display: none; } }
+@media (max-width: 359px) {  html[data-tool][data-tool='verify'] { --s: 0.56; } html[data-tool][lang] #stage:has(.phone) { gap: 12px; } html[data-tool][lang] .half li code .wd { white-space: normal; } html[data-tool][lang] .board figcaption span { display: none; } }

@@ -1,0 +1,174 @@
+{
+ "o": [
+  {
+   "tab": "agent 改了一行",
+   "lk": "agent 跑了测试",
+   "l": "9 个全过",
+   "rk": "查你定的规矩",
+   "r": "破了 1 条",
+   "code": "if (globalThis.document) document.title = `Todo (${openCount(items)})`;",
+   "file": "web/todo.mjs",
+   "cmd": "python3 -I …/required.py --root . --run 1230-04",
+   "out": [
+    "必跑约束：static 2 条、test 1 条｜过 2｜拦 1｜出错 0",
+    "── 拦 1 ──",
+    "static  arch/logic-no-ui  [static-block]",
+    "  logic-no-ui: 列表逻辑用了界面框架，逻辑要能脱离界面在主机上单测",
+    "  web/todo.mjs:13  if (globalThis.document) document.title = `Todo (${openCount(items)})`;"
+   ],
+   "hi": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "tab": "挪到界面那边",
+   "lk": "agent 跑了测试",
+   "l": "9 个全过",
+   "rk": "查你定的规矩",
+   "r": "都守住了",
+   "ok": 1,
+   "code": "document.title = `Todo (${todo.openCount()})`;",
+   "file": "web/index.html",
+   "cmd": "python3 -I …/required.py --root . --run 1230-04",
+   "out": [
+    "必跑约束：static 2 条、test 1 条｜过 3｜拦 0｜出错 0"
+   ],
+   "hi": []
+  }
+ ],
+ "p": [
+  {
+   "tab": "网页端能存",
+   "lk": "agent 说",
+   "l": "网页端能存",
+   "rk": "查下来",
+   "r": "只测了逻辑",
+   "ok": 0,
+   "cmd": "av end 1230-02 --title \"网页端能存下 1000 条待办\"",
+   "out": [
+    "部分可信｜网页端能存下 1000 条待办",
+    "没验证 1 处｜10 条约束：过 3、跳过 7｜证据不全 1 项｜审视说对不上 1 项",
+    "没验证 1 处",
+    "- 手机浏览器上的滚动；现在靠：只有一句话，没实际滚过",
+    "说法和证据 1 项",
+    "T1 网页端存 1000 条后重新读取，一条不少、顺序不变",
+    "   - 读回 1000 条，顺序和存入时一致 → reload-1000.txt",
+    "   - 手机浏览器上滚动不卡 → 没留证据",
+    "   审视：对不上，说“网页端”，实际只跑了 web/todo.mjs 加 Map 存储",
+    "长期约束 10 条",
+    "机器自动判的都过：static 2、test 1"
+   ],
+   "hi": [
+    8
+   ],
+   "more": 1
+  },
+  {
+   "tab": "滚动不卡",
+   "lk": "agent 说",
+   "l": "滚动不卡",
+   "rk": "查下来",
+   "r": "没留证据",
+   "ok": 0,
+   "cmd": "av end 1230-02 --title \"网页端能存下 1000 条待办\"",
+   "out": [
+    "部分可信｜网页端能存下 1000 条待办",
+    "没验证 1 处｜10 条约束：过 3、跳过 7｜证据不全 1 项｜审视说对不上 1 项",
+    "没验证 1 处",
+    "- 手机浏览器上的滚动；现在靠：只有一句话，没实际滚过",
+    "说法和证据 1 项",
+    "T1 网页端存 1000 条后重新读取，一条不少、顺序不变",
+    "   - 读回 1000 条，顺序和存入时一致 → reload-1000.txt",
+    "   - 手机浏览器上滚动不卡 → 没留证据",
+    "   审视：对不上，说“网页端”，实际只跑了 web/todo.mjs 加 Map 存储",
+    "长期约束 10 条",
+    "机器自动判的都过：static 2、test 1"
+   ],
+   "hi": [
+    7
+   ],
+   "more": 1
+  },
+  {
+   "tab": "顺序不变",
+   "lk": "agent 说",
+   "l": "顺序不变",
+   "rk": "查下来",
+   "r": "有记录",
+   "ok": 1,
+   "cmd": "av end 1230-02 --title \"网页端能存下 1000 条待办\"",
+   "out": [
+    "部分可信｜网页端能存下 1000 条待办",
+    "没验证 1 处｜10 条约束：过 3、跳过 7｜证据不全 1 项｜审视说对不上 1 项",
+    "没验证 1 处",
+    "- 手机浏览器上的滚动；现在靠：只有一句话，没实际滚过",
+    "说法和证据 1 项",
+    "T1 网页端存 1000 条后重新读取，一条不少、顺序不变",
+    "   - 读回 1000 条，顺序和存入时一致 → reload-1000.txt",
+    "   - 手机浏览器上滚动不卡 → 没留证据",
+    "   审视：对不上，说“网页端”，实际只跑了 web/todo.mjs 加 Map 存储",
+    "长期约束 10 条",
+    "机器自动判的都过：static 2、test 1"
+   ],
+   "hi": [
+    6
+   ],
+   "more": 1
+  }
+ ],
+ "say": [
+  [
+   "还有 10 条约束没登记结果，没有结束：",
+   "  apple/core-no-force-unwrap",
+   "  arch/logic-no-ui",
+   "  arch/ui-no-list-rules",
+   "  todo/add-at-end",
+   "  todo/done-strikethrough",
+   "  todo/done-survives-restart",
+   "  todo/first-use",
+   "  todo/open-count",
+   "  ui/row-done-intent",
+   "  ui/row-done-look",
+   "做完一条登记一条；每条的内容看 av set <约束>，登记写法看 av record --help"
+  ],
+  [
+   "还有 7 条约束没登记结果，没有结束：",
+   "  arch/ui-no-list-rules",
+   "  todo/add-at-end",
+   "  todo/done-strikethrough",
+   "  todo/done-survives-restart",
+   "  todo/first-use",
+   "  ui/row-done-intent",
+   "  ui/row-done-look",
+   "做完一条登记一条；每条的内容看 av set <约束>，登记写法看 av record --help"
+  ],
+  [
+   "还没有审视结论，没有结束。交给没参与这次改动的 agent 审，再登记它的结论：av review 1230-02 <可信|部分可信|不可信> \"<它的说明>\""
+  ]
+ ],
+ "en": [
+  [
+   "No result logged for 10 constraints, so the run stays open:",
+   "  apple/core-no-force-unwrap",
+   "  arch/logic-no-ui",
+   "  arch/ui-no-list-rules",
+   "  todo/add-at-end",
+   "  todo/done-strikethrough",
+   "  todo/done-survives-restart",
+   "  todo/first-use",
+   "  todo/open-count",
+   "  ui/row-done-intent",
+   "  ui/row-done-look",
+   "Log each one as you finish it. See av set <constraint> for what it says, av record --help for how."
+  ],
+  [
+   "No result logged for 7 constraints, so the run stays open:"
+  ],
+  [
+   "No review yet, so the run stays open. Hand it to an agent that took no part in the change, then log its verdict: av review 1230-02 <trusted|partly trusted|not trusted> \"<its note>\""
+  ]
+ ]
+}

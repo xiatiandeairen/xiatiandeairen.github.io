@@ -2,8 +2,19 @@
 
 [中文](./README.zh-CN.md)
 
-Source of [xiatiandeairen.github.io](https://xiatiandeairen.github.io/): a one-page portfolio whose opening is a short
-film made of voxels, and a small shelf of articles you can play with.
+Source of [xiatiandeairen.github.io](https://xiatiandeairen.github.io/): a home page that opens on a
+voxel scene, a page for each of three tools, a short voxel film, and a small shelf of articles.
+
+## Pages
+
+| Address | Source |
+| --- | --- |
+| `/` | [`src/components/Home.astro`](src/components/Home.astro), words in [`src/copy/home.js`](src/copy/home.js) |
+| `/film/` | [`src/components/Film.astro`](src/components/Film.astro) |
+| `/products/agent-quay/`, `agent-build/`, `agent-verify/` | [`src/products/`](src/products), one folder per tool |
+| `/products/agent-verify/report/` | [`src/products/verify/Report.astro`](src/products/verify/Report.astro), restyled from the report `av` wrote |
+
+English lives under `/en/` at the same paths. The list of tools is in [`src/data/tools.js`](src/data/tools.js).
 
 ## The film
 
@@ -21,7 +32,7 @@ The HTML is complete without it: five captioned stills. They stay when JavaScrip
 when the reader prefers reduced motion, and when the graphics context is lost.
 
 The build-time numbers are measurements. They live once, in [`src/data/builds.json`](src/data/builds.json), and feed the
-film, the slider and the article.
+film and the article.
 
 ## Run it
 

@@ -1,0 +1,12 @@
+ev3/r2/list@light.json 和 list@dark.json 里量出来的
+浅色 item_toggle Undo: contrast 4.98  foreground #FFFFFF  background #1B7F56  line_through False
+浅色 item_title milk: contrast 5.93  foreground #5D6661  background #FFFFFF  line_through True
+浅色 item_toggle Done: contrast 3.34  foreground #858F89  background #FFFFFF  line_through False
+浅色 item_title eggs: contrast 21  foreground #000000  background #FFFFFF  line_through False
+浅色 item_toggle Done: contrast 3.34  foreground #858F89  background #FFFFFF  line_through False
+深色 item_toggle Undo: contrast 7.76  foreground #191C1A  background #4CC38A  line_through False
+深色 item_title milk: contrast 7.31  foreground #A3ABA6  background #191C1A  line_through True
+深色 item_toggle Done: contrast 4.44  foreground #7A847E  background #191C1A  line_through False
+深色 item_title eggs: contrast 17.18  foreground #FFFFFF  background #191C1A  line_through False
+深色 item_toggle Done: contrast 4.44  foreground #7A847E  background #191C1A  line_through False
+第一版空圆圈 light: contrast 2.18  foreground #A9B2AC  background #FFFFFF

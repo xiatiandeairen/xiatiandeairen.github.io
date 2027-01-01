@@ -9,17 +9,19 @@ interface Props {
   lang?: 'zh' | 'en';
   card?: string;
   article?: boolean;
+  /** data-* attributes on <html>: which product page this is, so its colours do not wait for a script. */
+  theme?: Record<string, string>;
   /** The same page in the other language. */
   translations?: { zh: string; en: string };
 }
-const { title, description, lang = 'zh', card = '/cards/home.png', article = false, translations } = Astro.props;
+const { title, description, lang = 'zh', card = '/cards/home.png', article = false, theme = {}, translations } = Astro.props;
 const missing = Astro.url.pathname.startsWith('/404');
 const absolute = (path: string) => new URL(path, Astro.site).href;
 const { GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION, CF_ANALYTICS_TOKEN } = process.env;
 ---
 
 <!doctype html>
-<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'} {...theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,7 +45,11 @@ const { GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION, CF_ANALYTICS_TOKEN } =
     <meta name="twitter:card" content="summary_large_image" />
     {GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />}
     {BING_SITE_VERIFICATION && <meta name="msvalidate.01" content={BING_SITE_VERIFICATION} />}
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      { const r = document.documentElement; let t; try { t = localStorage.getItem('theme'); } catch {}
+        r.classList.add('js'); if (t) r.dataset.theme = t;
+        r.classList.toggle('dark', t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches); }
+    </script>
     <slot name="head" />
     {CF_ANALYTICS_TOKEN && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })} />}
   </head>

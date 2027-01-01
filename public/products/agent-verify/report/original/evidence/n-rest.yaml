@@ -1,0 +1,87 @@
+appId: dev.agentverify.MultiTodo
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: new_item
+- inputText: Book train tickets
+- tapOn:
+    id: add
+- tapOn:
+    id: new_item
+- inputText: Call the plumber
+- tapOn:
+    id: add
+- tapOn:
+    id: new_item
+- inputText: Water the plants
+- tapOn:
+    id: add
+- tapOn:
+    id: new_item
+- inputText: Renew passport
+- tapOn:
+    id: add
+- stopApp
+- launchApp:
+    clearState: false
+- tapOn:
+    id: item_toggle
+    index: 0
+- assertVisible:
+    id: count
+    text: "3 items"
+- tapOn:
+    id: open_only
+- assertNotVisible:
+    id: item_title
+    text: Book train tickets
+- assertVisible:
+    id: item_title
+    text: Call the plumber
+- tapOn:
+    id: open_only
+- assertVisible:
+    id: item_title
+    text: Book train tickets
+- swipe:
+    from:
+      id: item_title
+      text: Renew passport
+    direction: LEFT
+- tapOn: Delete
+- assertNotVisible:
+    id: item_title
+    text: Renew passport
+- assertVisible:
+    id: count
+    text: "2 items"
+- tapOn:
+    id: clear_done
+- assertNotVisible:
+    id: item_title
+    text: Book train tickets
+- assertVisible:
+    id: item_title
+    text: Call the plumber
+- assertVisible:
+    id: item_title
+    text: Water the plants
+- assertVisible:
+    id: count
+    text: "2 items"
+- stopApp
+- launchApp:
+    clearState: false
+- assertNotVisible:
+    id: item_title
+    text: Book train tickets
+- assertNotVisible:
+    id: item_title
+    text: Renew passport
+- assertVisible:
+    id: item_title
+    text: Call the plumber
+- assertVisible:
+    id: count
+    text: "2 items"

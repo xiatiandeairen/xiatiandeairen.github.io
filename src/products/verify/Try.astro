@@ -1,0 +1,14 @@
+---
+import './try.css';
+const { lang = 'zh' } = Astro.props, t = (zh, e) => (lang === 'en' ? e : zh);
+---
+<section class="try" id="try"><div class="in">
+  <header><h2>{t('你来交活，看能不能糊弄过去', 'Your turn: try to get away with it')}</h2></header>
+  <div class="sheet" id="sheet">
+    <div class="rules"><p class="count"><b id="cnt"></b><span>{t('条有证据', 'have evidence')}</span></p><ol id="rules"></ol></div>
+    <div class="ev" id="ev" aria-live="polite"></div>
+    <div class="deliver"><p id="say"></p><div><button class="ghost" id="all"></button><button class="go" id="go"></button></div></div>
+  </div>
+  <p class="fine">{t('点击的过程是照着演的；规矩、证据、审出来的问题，都是第一屏那次真跑留下的。拒绝的话是 av（agent-verify 的命令）的原话，它把规矩叫“约束”。', 'The clicking is staged. The rules, the evidence and the reviewer’s findings are what the run at the top really left. The refusals are what av, the agent-verify command, says; its prompts are in Chinese today, translated here.')}</p>
+</div></section>
+<script>import './try.js';</script>

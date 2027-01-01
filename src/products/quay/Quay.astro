@@ -1,0 +1,93 @@
+---
+import '../page.css'; import '../sections.css'; import { sh } from '../command.js'; import '../phone.css'; import logo from './logo.png'; import data from './round.json'; import led from './ledger.json'; import Join from '../Join.astro';
+import Base from '../../layouts/Base.astro'; import { address, both } from '../../data/site.js'; import ThemeToggle from '../../components/ThemeToggle.astro'; import { gh, TOTAL } from '../../data/tools.js';
+const { lang = 'zh' } = Astro.props, en = lang === 'en', t = (zh, e) => (en ? e : zh);
+// The chart starts when the builds end and everyone asks for a simulator. Before that both runs are flat.
+const none = data.none, aq = data.aq, FROM = 110, END = aq.s.at(-1)[0], TOP = 82;
+const x = (t) => ((t - FROM) / (END - FROM)) * 1000, y = (p) => 100 - (p / TOP) * 100;
+const path = (s) => s.filter((p) => p[0] >= FROM && p[0] <= END).map((p, i) => `${i ? 'L' : 'M'}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join('');
+const al = none.s.filter((p) => p[2] > 1), a0 = al[0][0], a1 = al.at(-1)[0] + 1;
+const before = none.s.filter((p) => p[0] <= a0), during = none.s.filter((p) => p[0] >= a0 && p[0] <= a1), after = none.s.filter((p) => p[0] >= a1);
+const cmd = 'brew install xiatiandeairen/tap/aq';
+const G = {run: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/>', mem: '<rect x="5" y="7" width="14" height="10" rx="1.6"/><path d="M8 17v3M12 17v3M16 17v3M8 4v3M12 4v3M16 4v3"/>', sim: '<rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.7 5h2.6"/>', emu: '<rect x="6" y="6.5" width="12" height="14" rx="2.2"/><path d="M9 3.2l1.4 2.3M15 3.2l-1.4 2.3M10 10h.01M14 10h.01"/>', dev: '<rect x="4" y="2.5" width="10" height="19" rx="2.6"/><path d="M7.7 5h2.6M17.2 8.2a5.4 5.4 0 010 7.6M19.8 5.6a9 9 0 010 12.8"/>', web: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M6.2 6.5h.01M9 6.5h.01"/>', desk: '<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20.5h6M12 16.5v4M10 8l5 2.2-2.2.8-.8 2.2z"/>', acc: '<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.7-3.7 3.5-5.7 7.2-5.7s6.5 2 7.2 5.7"/>'};
+const cares = [[G.run, t('编译和测试', 'Builds and tests'), t('内存够才放行', 'Start when memory allows')], [G.sim, t('模拟器', 'Simulators'), t('每次一台新的', 'A new one each time')], [G.dev, t('真机', 'Real phones'), t('一次只给一个 agent', 'One agent at a time')], [G.web, t('浏览器和桌面', 'Browser and desktop'), t('一次只给一个 agent', 'One agent at a time')], [G.acc, t('测试账号', 'Test accounts'), t('不会互相顶掉', 'Nobody gets signed out')]];
+// 24 minutes from the author's own aq ledger. A row is a worktree; [asked, started, ended, what, GB at peak, heavy].
+const SPAN = led.span, pct = (v) => `${(Math.max(0, Math.min(SPAN, v)) / SPAN) * 100}%`, wide = (a, b) => `${((Math.min(SPAN, b) - Math.max(0, a)) / SPAN) * 100}%`;
+const lanes = [1, 2, 3, 4, 5, 6, 7].map((n) => led.window.filter((w) => w[7] === n)), names = { build: t('编译', 'Build'), test: t('测试', 'Test'), script: t('脚本', 'Script') };
+const clock = (m) => `${String(Math.floor((597 + m) / 60)).padStart(2, '0')}:${String((597 + m) % 60).padStart(2, '0')}`;
+const I = { term: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/>', hammer: '<path d="M4 20l8.5-8.5M10.5 6.5l5.2-2.7 4.6 4.6-2.7 5.2-1.9-1.9-2.6.4-3-3 .4-2.6z"/>', crate: '<rect x="3.5" y="5" width="17" height="14" rx="1.6"/><path d="M3.5 9.5h17M3.5 14.5h17M8 5v14M16 5v14"/>', box: '<path d="M12 3l8 4.4v9.2L12 21l-8-4.4V7.4zM4 7.4l8 4.4 8-4.4M12 11.8V21M8 5.2l8 4.4"/>', layers: '<path d="M12 4l8.5 4.3L12 12.6 3.5 8.3zM4.5 12L12 15.8 19.5 12M4.5 15.7l7.5 3.8 7.5-3.8"/>', talk: '<path d="M4 5h16v11.5h-8.5L7 20.5v-4H4zM8.5 9.2h7M8.5 12.3h4.5"/>' };
+const plats = [[I.term, 'Claude Code', t('有插件', 'Has a plugin')], [I.talk, 'Codex', t('交给它一个 skill 文件', 'Hand it a skill file')], [I.hammer, 'Xcode', 1891], [I.crate, 'Cargo', 490], [I.box, 'SwiftPM', 159], [I.layers, 'Gradle', 102], [G.sim, t('iPhone 模拟器', 'iPhone Simulator'), led.kinds['ios-sim']], [G.dev, 'iPhone', led.kinds['ios-device']], [G.emu, t('安卓模拟器', 'Android Emulator'), led.kinds['android-emu']], [G.web, 'Chrome', led.kinds.browser]].map(([d, b, n]) => [d, b, typeof n === 'number' ? t(`用过 ${n.toLocaleString('en')} 次`, `used ${n.toLocaleString('en')} times`) : n]);
+// Seconds of macOS memory alerts in each of the 8 rounds: without aq, with aq.
+const alarm = [[176, 0], [41, 0], [76, 4], [43, 33], [88, 0], [55, 0], [25, 0], [36, 0]];
+const daily = [['aq run -- ./test.sh', t('编译、跑测试，前面加上它', 'Put it in front of builds and tests')], ['aq hold ios-sim', t('借一台模拟器，用完 aq release 还', 'Borrow a simulator; aq release gives it back')], ['aq status --top', t('看谁在跑、谁在等', 'See who is running and who waits')]];
+---
+<Base theme={{ 'data-tool': 'quay' }} translations={both('quay')} card={`/cards/agent-quay${en ? '-en' : ''}.png`} lang={lang} title="agent-quay" description={t('几个 AI agent 共用一台 Mac 时，编译排队，模拟器和测试账号轮流借。macOS，开源。', 'Run several AI agents on one Mac: builds queue up, simulators and test accounts go to one agent at a time. macOS, open source.')}>
+  <style is:inline slot="head">@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <nav class="nav"><div class="in"><a class="brand" href="#first"><img src={logo.src} width="28" height="28" alt="" /><b>agent-quay</b></a><div><a href="#real">{t('实测', 'In use')}</a><a href="#works" class="wide">{t('支持什么', 'Works with')}</a><a href="#install">{t('安装', 'Install')}</a><a href={gh('agent-quay')}>GitHub</a><a href={address('home', lang)} id="back" class="wide">{t('作者', 'Author')}</a><a href={address('quay', en ? 'zh' : 'en')} hreflang={en ? 'zh' : 'en'}>{en ? '中文' : 'EN'}</a><ThemeToggle lang={lang} /></div></div></nav>
+  <main>
+    <section class="hero" id="first"><div class="in">
+      <div class="pitch">
+        <div><h1>{t('一台 Mac，', 'One Mac, ')}<span>{t('放心多开几个 agent', 'more agents, no meltdown')}</span></h1>
+        <p class="sub">{t('编译排队，模拟器和测试账号轮流借。内存不够，后来的等一等。', 'Builds queue up. Simulators and test accounts go to one agent at a time. When memory runs short, the next one waits.')}</p></div>
+        <div class="get" id="get"><button data-copy><code>{cmd}</code><span>{t('复制', 'Copy')}</span></button><p>{t('macOS，开源，命令叫 aq。', 'macOS, open source. The command is aq.')}<br />{t('再装上', 'Add the')} <a href="#install">{t('Claude Code 插件', 'Claude Code plugin')}</a>{t('，agent 自己会用。', ' and agents use it on their own.')}</p></div>
+      </div>
+      <div class="stage" id="stage">
+        <figure class="curve" id="curve">
+          <figcaption><b>{t('模拟 6 个会话同时干活，内存用了多少', 'Memory used by 6 simulated sessions at once')}</b><button id="toggle">{t('暂停', 'Pause')}</button></figcaption>
+          <div class="plot">
+            <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label={t(`没有 aq：内存告警 ${al.length} 秒。有 aq：没有告警。`, `Without aq: ${al.length} seconds of memory alert. With aq: none.`)}>
+              <path class="fill" d={`${path(aq.s)}V100H0Z`} />
+              <rect class="alarm" x={x(a0)} y="0" width={x(a1) - x(a0)} height="100" />
+              <path class="aq" d={path(aq.s)} />
+              <path class="none" d={path(before)} /><path class="none" d={path(after)} /><path class="hot" d={path(during)} />
+            </svg>
+            <p class="bad"><span>{t('没有 aq，内存告警', 'Without aq, alert for')}</span><b>{al.length}{t(' 秒', ' s')}</b></p>
+            <p class="ok" style={`left:${x(a1) / 10}%`}><span>{t('有 aq，内存告警', 'With aq, alert for')}</span><b>{t('0 秒', '0 s')}</b></p>
+            <p class="fin" style={`left:${x(none.end) / 10}%`}><span>{t('没有 aq，这轮先跑完', 'No aq: done here')}</span></p>
+            <i class="head" id="head"></i><input type="range" id="seek" min={FROM} max={END} value={FROM} aria-label={t('左右拖动，看任意一刻的看板', 'Drag to see the board at any moment')} />
+          </div>
+        </figure>
+        <figure class="board"><figcaption><b>aq status --top</b><span>{t('有 aq 那一遍，同一刻的看板', 'the run with aq, same moment')}</span></figcaption><pre id="top" data-cols="72" aria-label={t('aq 的看板', 'The aq board')}></pre></figure>
+      </div>
+      <p class="how">{t('36 GB 的 Mac 上实测，这是其中一轮。一共各跑 8 轮：没有 aq，每轮都告警；有 aq，2 轮告警。编译和测试用程序代替。', 'One round, measured on a 36 GB Mac. Over 8 rounds each, memory alerts hit every round without aq and 2 rounds with it. Builds and tests were stand-in programs. ')}<a href="#proof">{t('怎么测的，代价是什么', 'How we tested, and the cost')}</a></p>
+    </div></section>
+
+    <section class="lend" id="lend"><div class="in">
+      <header class="top"><h2>{t('agent 会抢的，都归它管', 'It looks after whatever agents fight over')}</h2></header>
+      <ul class="tiles">{cares.map(([d, b, n]) => <li><svg viewBox="0 0 24 24" aria-hidden="true" set:html={d} /><b>{b}</b><span>{n}</span></li>)}</ul>
+    </div></section>
+
+    <section class="real" id="real"><div class="in">
+      <header class="top"><h2>{t('7 个 worktree 抢着编，同时最多跑 2 个重活', 'Seven worktrees want to build; 2 heavy jobs run at a time')}</h2><p>{t('我自己的 Mac，12 月 24 日上午的真实记录。左右移，看任意一刻。', 'A real morning on my own Mac, 24 December. Move across it to see any moment.')}</p></header>
+      <div class="gantt" id="gantt">
+        <p class="moment" id="now" aria-live="off"><b>10:06</b><span></span><span></span><span></span></p>
+        <div class="lanes"><ol>{lanes.map((l, i) => <li><i>{i + 1}</i><div>{l.map(([q, s, e, k, gb, hv]) => <><u class="q" style={`left:${pct(q)};width:${wide(q, s)}`}></u><u class={hv ? 'r' : 'r light'} style={`left:${pct(s)};width:${wide(s, e)}`}>{e - Math.max(0, s) > 105 && <b>{names[k]}{e - Math.max(0, s) > 118 && <span>&nbsp;{gb} GB</span>}</b>}</u></>)}</div></li>)}</ol><s id="at"></s><input type="range" id="when" min="0" max={SPAN} value="560" aria-label={t('左右移动，看任意一刻', 'Move to any moment')} /></div>
+        <p class="ticks" aria-hidden="true">{[3, 8, 13, 18, 23].map((m) => <span style={`left:${pct(m * 60)}`}>{clock(m)}</span>)}</p>
+        <p class="keys">{[['q', t('在排队', 'Waiting')], ['r', t('在跑，重活', 'Running, heavy')], ['r light', t('在跑，轻活', 'Running, light')]].map(([k, n]) => <span><i class={k}></i>{n}</span>)}</p>
+      </div>
+      <p class="one"><b>{t('代价是等得更久。', 'The cost is a longer wait. ')}</b>{t('对照测试里，最久的一次等了 3 分 21 秒，没有 aq 是 59 秒。', 'In a side-by-side test the longest wait was 3 min 21 s, against 59 s without aq.')}</p>
+      <details class="more" id="proof"><summary>{t('看 8 轮对照，和怎么测的', 'See all 8 rounds and how we tested')}</summary><div class="half">
+        <div><figure class="rounds"><figcaption><b>{t('每轮内存告警多少秒', 'Seconds of memory alerts, by round')}</b><span><i></i>{t('没有 aq', 'Without aq')}<i class="a"></i>{t('有 aq', 'With aq')}</span></figcaption><ol>{alarm.map(([a, b], i) => <li><div><p style={`--h:${a / 176}`}><b>{a}</b></p><p class="a" style={`--h:${b / 176}`}><b>{b}</b></p></div><span>{t(`第 ${i + 1} 轮`, `${i + 1}`)}</span></li>)}</ol></figure></div>
+        <div><table><thead><tr><th>{t('8 轮的中位数', 'Median of 8 rounds')}</th><th>{t('没有 aq', 'Without aq')}</th><th>{t('有 aq', 'With aq')}</th></tr></thead><tbody>
+        <tr><th>{t('等得最久的一次', 'Longest wait')}</th><td class="good">{t('59 秒', '59 s')}</td><td>{t('3 分 21 秒', '3 min 21 s')}</td></tr><tr><th>{t('全部做完', 'Everything done')}</th><td>{t('4 分 51 秒', '4 min 51 s')}</td><td>{t('5 分 49 秒', '5 min 49 s')}</td></tr></tbody></table><p class="fine">{t('6 个会话一起编译，再各借一台模拟器跑测试。模拟器是真的，编译和测试用程序代替。没有 aq 也要等，等的是模拟器开机。M4 Max，36 GB，aq 0.7.0，12 月 17 日。真项目上只测过不挤的：12 月 29 日，3 个 agent 同时编 NetNewsWire，有没有 aq 都没有告警。', 'Six sessions build, then each borrows a simulator. The simulators were real; programs stood in for the builds and tests. Without aq there is still a wait, for the simulator to boot. M4 Max, 36 GB, aq 0.7.0, 17 December. On a real project we have only tested a lighter load: three agents building NetNewsWire on 29 December, with no alerts either way.')}</p>
+        <p class="fine">{t('上面的记录来自 12 月 19 日到 30 日，3,507 个任务。重活指平均用到 2 个以上 CPU 核；有重活的时间里，95% 守住了 2 个以内，超出的大多是跑起来才发现是重活。', 'The record above comes from 3,507 jobs between 19 and 30 December. A heavy job uses 2 or more CPU cores on average. While heavy jobs ran there were 2 or fewer 95% of the time; most of the rest only turned out heavy once running.')}</p></div></div></details>
+    </div></section>
+
+    <section class="works" id="works"><div class="in">
+      <header class="top"><h2>{t('你在用的，大多已经接上了', 'It already works with what you use')}</h2><p>{t('次数是我自己 12 天里真实用过的。', 'The counts are my own real use over 12 days.')}</p></header>
+      <ul class="tiles">{plats.map(([d, b, n]) => <li><svg viewBox="0 0 24 24" aria-hidden="true" set:html={d} /><b>{b}</b><span>{n}</span></li>)}</ul>
+      <p class="one">{t('安卓真机、Mac 上的 App 和别的命令也行。电脑要是 Mac，Linux 和 Windows 还不行。', 'Android phones, Mac apps and any other command work too. You need a Mac; Linux and Windows do not work yet.')}</p>
+    </div></section>
+
+    <section class="useit" id="install"><div class="in half">
+      <div><h2>{t('两步装好', 'Install in two steps')}</h2><ol><li><b>{t('装命令', 'Install the command')}</b><code set:html={sh(cmd)} /></li><li><b>{t('在 Claude Code 里装插件', 'Add the plugin in Claude Code')}</b><code set:html={sh('/plugin marketplace add xiatiandeairen/agent-quay')} /><code set:html={sh('/plugin install agent-quay@agent-quay')} /></li></ol></div>
+      <div><h2>{t('agent 自己会用这三条', 'Agents use these three')}</h2><ul class="daily">{daily.map(([c, s]) => <li><code>{c}</code><span>{s}</span></li>)}</ul><p class="fine">{t('没交给它的命令，它不拦。只在本机运行，不上报数据。', 'It does not stop commands you never handed to it. It runs only on your Mac and sends no data.')}</p></div>
+    </div></section>
+
+    <Join lang={lang} repo="agent-quay" check="just check" />
+  </main>
+  <footer class="foot" id="others"><div class="in"><a href={address('build', lang)}><b>agent-build</b>{t('换个 worktree，接着上次编', 'New worktree, no rebuild from scratch')}</a><a href={address('verify', lang)}><b>agent-verify</b>{t('要有结果和证据，才算完', 'Done means results and evidence')}</a><a href={address('home', lang) + '#more'}><b>{t(`全部 ${TOTAL} 个工具`, `All ${TOTAL} tools`)}</b>{t('回作者首页', 'Back to the author’s page')}</a></div></footer>
+  <script type="application/json" id="ab" is:inline set:html={JSON.stringify(aq)} />
+  <script type="application/json" id="led" is:inline set:html={JSON.stringify(led)} />
+  <script>import './quay.js';</script>
+</Base>

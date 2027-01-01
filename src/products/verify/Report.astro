@@ -1,0 +1,24 @@
+---
+// The report exactly as av and the agent left it: same order, same items, same words. Only colours, type and spacing follow the site.
+// The English page swaps each sentence through report-en.json; a sentence without a translation stops the build.
+import '../page.css'; import './theme.css'; import './report.css'; import '../phone.css'; import logo from './logo.svg'; import raw from '../../../public/products/agent-verify/report/original/index.html?raw'; import words from './report-en.json';
+import Base from '../../layouts/Base.astro'; import { address, both } from '../../data/site.js'; import ThemeToggle from '../../components/ThemeToggle.astro'; import { gh } from '../../data/tools.js';
+const { lang = 'zh' } = Astro.props, en = lang === 'en', t = (zh, e) => (en ? e : zh);
+const say = (html) => !en ? html : html.replace(/>([^<]+)</g, (all, s) => { const k = s.trim(); if (!/[\u4e00-\u9fff]/.test(k)) return all; if (!words[k]) throw new Error('No English for: ' + k); return '>' + s.replace(k, () => words[k] + (s.endsWith(' ') ? '' : '')) + '<'; });
+const cut = (a, z) => raw.slice(raw.indexOf(a) + a.length, raw.indexOf(z));
+const local = (html) => html.replaceAll('="evidence/', '="/products/agent-verify/report/original/evidence/').replaceAll('<img ', '<img loading="lazy" ').replace('<img loading="lazy" alt="flow.gif"', '<img loading="lazy" width="360" height="782" alt="flow.gif"')
+  // The product page links to every constraint; the machine-judged ones only have a line in the list, so that line takes the name.
+  .replace(/<li>(?=<span class="w[^>]*>[^<]*<\/span><code>([^<]+)<\/code>)/g, (all, id) => (raw.includes(`id="c-${id}"`) ? all : `<li id="c-${id}">`));
+const bar = say(cut('<nav class="bar" id="top">', '</nav>')), body = say(local(cut('<main class="in">', '</main>')));
+const at = body.indexOf('<section');
+---
+<Base theme={{ 'data-tool': 'verify' }} translations={both('report')} card={`/cards/agent-verify${en ? '-en' : ''}.png`} lang={lang} title={t('一份真的验收报告', 'A real report')} description={t('agent-verify 在样例 App 上真跑一次留下的报告：十条约束，每条配着证据。', 'What agent-verify left after a real run on the sample app: ten constraints, evidence for each.')}>
+  <style is:inline slot="head">@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <nav class="nav"><div class="in"><a class="brand" href={address('verify', lang)}><img src={logo.src} width="28" height="28" alt="" /><b>agent-verify</b></a><div><a href={address('verify', lang)}>{t('回产品页', 'Back')}</a><a href={gh('agent-verify')}>GitHub</a><a href={address('report', en ? 'zh' : 'en')} hreflang={en ? 'zh' : 'en'}>{en ? '中文' : 'EN'}</a><ThemeToggle lang={lang} /></div></div></nav>
+  <main class="rep">
+    <div class="bar" id="top" set:html={bar} />
+    <div class="lead"><div class="in" set:html={body.slice(0, at)} /></div>
+    <div class="in" set:html={body.slice(at)} />
+    <div class="in"><p class="end">{t('样例 App 上真跑的一次，av 0.2.0。这里只换了颜色和字体，内容一字没改。', 'One real run on the sample app, av 0.2.0. Colours and type follow this site; the text is translated from Chinese, with nothing left out.')} <a href="/products/agent-verify/report/original/">{t('看原样的那份', 'Open the original (in Chinese)')}</a></p></div>
+  </main>
+</Base>

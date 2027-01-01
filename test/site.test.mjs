@@ -46,6 +46,17 @@ test('every internal link, image, share card and anchor resolves', () => {
   assert.deepEqual(broken, []);
 });
 
+test('every tool page exists in both languages, points to its twin and has its own share card', () => {
+  for (const path of ['', 'film/', 'products/agent-quay/', 'products/agent-build/', 'products/agent-verify/', 'products/agent-verify/report/']) {
+    for (const prefix of ['', 'en/']) {
+      const html = read(`${prefix}${path}index.html`);
+      for (const twin of [`/${path}`, `/en/${path}`]) assert.ok(html.includes(`hreflang="${twin.startsWith('/en/') ? 'en' : 'zh'}" href="${SITE}${twin}"`), `${prefix}${path} does not name ${twin}`);
+      const tool = path.match(/agent-\w+/)?.[0];
+      if (tool) assert.match(html, new RegExp(`og:image" content="[^"]*/cards/${tool}${prefix ? '-en' : ''}\\.png"`), `${prefix}${path} shares another card`);
+    }
+  }
+});
+
 test('the feed lists every article with a link that works', () => {
   const links = [...read('rss.xml').matchAll(/<item>.*?<link>(.*?)<\/link>/gs)].map((m) => m[1]);
   const articles = files.filter((f) => /^posts\/[^/]+\/index\.html$/.test(f));

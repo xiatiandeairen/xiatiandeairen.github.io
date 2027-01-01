@@ -16,7 +16,7 @@ export const FIXES = [
     },
     en: {
       say: 'Waiting for myself. Forever.',
-      why: 'In Swift 6, top-level code runs on the main actor, and the tasks it starts inherit that. Blocking here means those tasks never get to run, so the test locks itself up. Now it waits without holding the main thread.',
+      why: 'In Swift 6, top-level code runs on the main actor, and the tasks it starts inherit that. Blocking here means those tasks never get to run, so the test deadlocks. Now it waits without holding the main thread.',
     },
   },
   {

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="iPhone 17 Pro 模拟器" tests="1" failures="0" time="45.502" timestamp="2026-12-30T17:33:34">
+    <testcase id="n-rest" name="n-rest" classname="n-rest" file="flow/n-rest.yaml" time="45.485" timestamp="2026-12-30T17:33:34" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

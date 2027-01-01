@@ -1,0 +1,72 @@
+---
+import '../page.css'; import '../sections.css'; import './build.css'; import { sh } from '../command.js'; import '../phone.css'; import Join from '../Join.astro'; import logo from './logo.svg'; import data from './build.json';
+import Base from '../../layouts/Base.astro'; import { address, both } from '../../data/site.js'; import ThemeToggle from '../../components/ThemeToggle.astro'; import { gh, TOTAL } from '../../data/tools.js';
+const { lang = 'zh' } = Astro.props, en = lang === 'en', t = (zh, e) => (en ? e : zh);
+const cmd = 'cargo install --git https://github.com/xiatiandeairen/agent-build --locked agent-build', { plain, agb } = data;
+const I = { mac: '<rect x="4" y="4.5" width="16" height="11" rx="1.8"/><path d="M2.5 19h19"/>', hammer: '<path d="M4 20l8.5-8.5M10.5 6.5l5.2-2.7 4.6 4.6-2.7 5.2-1.9-1.9-2.6.4-3-3 .4-2.6z"/>', code: '<path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5"/>', crate: '<rect x="3.5" y="5" width="17" height="14" rx="1.6"/><path d="M3.5 9.5h17M3.5 14.5h17M8 5v14M16 5v14"/>', box: '<path d="M12 3l8 4.4v9.2L12 21l-8-4.4V7.4zM4 7.4l8 4.4 8-4.4M12 11.8V21M8 5.2l8 4.4"/>', loop: '<path d="M19.5 9A8 8 0 005 8M4.5 15A8 8 0 0019 16M19.8 4.5V9h-4.5M4.2 19.5V15h4.5"/>', term: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/>' };
+const fits = [[I.mac, 'macOS', t('Apple 芯片上测过', 'Tested on Apple silicon')], [I.hammer, 'Xcode 27', t('27.2、27.3 都编过', 'Built with 27.2 and 27.3')], [I.code, t('Swift、ObjC', 'Swift, ObjC'), t('混在一起也行', 'Mixed is fine')], [I.box, 'SwiftPM', t('本地包、远程包', 'Local and remote')], [I.crate, 'Rust', t('常用的 cargo 命令', 'The usual cargo commands')]];
+// Every row is a real build. [project, how it was run, from scratch, picked up, words for the pair]
+const sec = (n) => (n > 50 ? Math.round(n) : n) + t(' 秒', ' s');
+const three = [[t('什么都不加', 'Nothing added'), 82, ''], [t('agent-quay 加 agb', 'agent-quay and agb'), 77, 'go'], [t('只开 Xcode 自带的缓存', 'Only Xcode’s own cache'), 67, '']];
+const runs = [
+  [t('维基百科 iOS', 'Wikipedia iOS'), t('改了一行', 'One line changed'), plain, agb],
+  [t('维基百科，又测一次', 'Wikipedia, again'), t('同一天，机器忙闲不同', 'Same day, different load'), 160.6, 74.7],
+  [t('Rust SDK，出 4 个平台', 'Rust SDK, 4 platforms'), t('没改代码', 'No code changed'), 218.7, 1.1],
+  [t('仓库里的样例 App', 'Sample app in the repo'), t('很小的工程', 'A very small project'), 4.8, 1.3],
+];
+const daily = [['agb xcodebuild build -scheme App', t('原来的命令，前面加 agb', 'Your usual command with agb in front')], ['agb cargo test', t('Rust 也一样', 'Rust works the same way')], ['agb builds', t('看谁在编、几个在等', 'See who is building and who waits')]];
+const needs = [[t('用命令行编译，项目在 git 里', 'Built from the command line, kept in git'), t('用不了', 'Will not work'), 'no'], [t('干净检出一份，直接就能编过', 'A clean checkout builds as is'), t('编不过，agb 会说缺哪个文件、加到哪', 'The build fails; agb names the missing file and where to list it'), 'no'], [t('用当前正式版 Xcode，在 27.2 和 27.3 上跑过', 'The current Xcode release; run on 27.2 and 27.3'), t('不保证', 'No promises'), 'no'], [t('Swift target 开着 explicit modules', 'Explicit modules on for Swift targets'), t('结果对，只是慢，会点名是哪个 target', 'Correct but slower; it names the target'), ''], [t('编译脚本不改 git 里的文件', 'Build scripts leave tracked files alone'), t('结果对，只是慢，会列出被改的文件', 'Correct but slower; it lists the files'), '']];
+---
+<Base theme={{ 'data-tool': 'build' }} translations={both('build')} card={`/cards/agent-build${en ? '-en' : ''}.png`} lang={lang} title="agent-build" description={t('同一个项目的 worktree 共用一份编译结果，换个 worktree 也接着上次编。支持 xcodebuild 和 cargo。', 'All worktrees of a project share one set of build results, for xcodebuild and cargo. macOS, open source.')}>
+  <style is:inline slot="head">@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <nav class="nav"><div class="in"><a class="brand" href="#first"><img src={logo.src} width="28" height="28" alt="" /><b>agent-build</b></a><div><a href="#tests">{t('实测', 'Measured')}</a><a href="#fit" class="wide">{t('支持什么', 'Works with')}</a><a href="#install">{t('安装', 'Install')}</a><a href={gh('agent-build')}>GitHub</a><a href={address('home', lang)} id="back" class="wide">{t('作者', 'Author')}</a><a href={address('build', en ? 'zh' : 'en')} hreflang={en ? 'zh' : 'en'}>{en ? '中文' : 'EN'}</a><ThemeToggle lang={lang} /></div></div></nav>
+  <main>
+    <section class="hero" id="first"><div class="in">
+      <div class="pitch">
+        <div><h1>{t('换个 worktree，', 'New worktree, ')}<span>{t('接着上次编', 'warm build')}</span></h1>
+        <p class="sub">{t('在 xcodebuild 或 cargo 前面加一个词：agb。同一个项目的 worktree 共用一份编译结果。', 'Put one word in front of xcodebuild or cargo: agb. All worktrees of a project share one set of build results.')}</p></div>
+        <div class="get" id="get"><button data-copy><code>cargo install --git https://github.com/xiatiandeairen/<wbr /><span class="nb">agent-build</span> --locked agent-build</code><span>{t('复制', 'Copy')}</span></button><p>{t('macOS，开源，命令叫 agb。', 'macOS, open source. The command is agb.')}<br />{t('再装上', 'Add the')} <a href="#install">skill</a>{t('，agent 自己会用。', ' and agents use it on their own.')}</p></div>
+      </div>
+      <div class="stage" id="stage">
+        <figure class="curve" id="race">
+          <figcaption><b>{t('新 worktree 的第一次编译', 'First build in a new worktree')}</b><button id="toggle">{t('暂停', 'Pause')}</button></figcaption>
+          <div class="plot">
+            <div class="lane p"><p><span>{t('只用 xcodebuild', 'xcodebuild alone')}</span><b>{plain}{t(' 秒', ' s')}</b></p><div class="run"><i><u id="lp"></u></i><s id="hp"></s><em>{t('编完了', 'Done')}</em></div></div>
+            <div class="lane a"><p><span>{t('前面加上 agb', 'with agb in front')}</span><b>{agb}{t(' 秒', ' s')}</b></p><div class="run"><i style={`width:${(agb / plain) * 100}%`}><u id="la"></u></i><s id="ha"></s><em style={`left:${(agb / plain) * 100}%`}>{t('编完了', 'Done')}</em></div></div>
+            <input type="range" id="seek" min="0" max={plain} value="0" aria-label={t('左右拖动，看任意一刻', 'Drag to any moment')} />
+          </div>
+        </figure>
+        <figure class="board"><figcaption><b>feature-a</b><span>{t('agb 那一遍，同一刻的终端', 'the agb run, same moment')}</span></figcaption><pre id="term" aria-label={t('agb 的输出', 'agb output')}></pre></figure>
+      </div>
+      <p class="how">{t('真编译，工程是维基百科公开的 iOS App，每个新 worktree 改了一行。这是两次里的一次，另一次是 161 秒对 75 秒。', 'Real builds of Wikipedia’s open-source iOS app, one line changed in each new worktree. This is one of two runs; the other took 161 s against 75 s. ')}<a href="#proof">{t('怎么测的，代价是什么', 'How we tested, and the cost')}</a></p>
+    </div></section>
+
+    <section class="fit" id="fit"><div class="in">
+      <header class="top"><h2>{t('命令行编译的 Xcode 和 Rust 项目，都能用', 'For Xcode and Rust projects built from the command line')}</h2></header>
+      <ul class="tiles">{fits.map(([d, b, n]) => <li><svg viewBox="0 0 24 24" aria-hidden="true" set:html={d} /><b>{b}</b><span>{n}</span></li>)}</ul>
+      <p class="one">{t('在 Xcode 里点运行的编译、Linux 和 Windows，还不行。', 'Builds you start inside Xcode, Linux and Windows do not work yet.')}</p>
+      <details class="more"><summary>{t('看工程要满足的五条', 'See the five things your project needs')}</summary><div><table class="needs"><thead><tr><th>{t('要满足', 'You need')}</th><th>{t('不满足会怎样', 'Otherwise')}</th></tr></thead><tbody>{needs.map(([a, b, k]) => <tr><th>{a}</th><td class={k}>{b}</td></tr>)}</tbody></table></div></details>
+    </div></section>
+
+    <section class="data" id="tests"><div class="in">
+      <header class="top"><h2>{t('换到新 worktree，不用从头编', 'A new worktree does not start from scratch')}</h2><p class="keys2"><i></i>{t('从头编', 'From scratch')}<i class="go"></i>{t('加上 agb', 'With agb')}</p></header>
+      <ul class="runs" id="runs">{runs.map(([n, how, a, b]) => <li><div><b>{n}</b><span>{how}</span></div><div class="pair"><p><i style="width:100%"></i></p><strong>{sec(a)}</strong><p><i class="go" style={`width:${Math.max(0.8, (b / a) * 100)}%`}></i></p><strong class="go">{sec(b)}</strong></div></li>)}</ul>
+      <p class="one"><b>{t('代价是排队。', 'The cost is a queue. ')}</b>{t('同一个项目一次只编一个，头一次照样从头编。', 'One build at a time per project, and the very first one still starts from scratch.')}</p>
+      <details class="more" id="proof"><summary>{t('看怎么测的，和比输的那次', 'See how we tested, and the one we lost')}</summary><div>
+        <p>{t('维基百科：M4 Max，36 GB，Xcode 27.3，agb 0.2.0，提交 d66122b，12 月 30 日测了两次，机器同时在干别的活，倍数看个大概。Rust SDK：13 个包，11 月 21 日；只编一个平台是 29.1 秒对 0.7 秒。样例 App：Xcode 27.2，11 月 23 日。长条只在自己那一行里比长短。', 'Wikipedia: M4 Max, 36 GB, Xcode 27.3, agb 0.2.0, commit d66122b, run twice on 30 December while the Mac did other work, so read the gap as rough. Rust SDK: 13 crates, 21 November; for one platform it was 29.1 s against 0.7 s. Sample app: Xcode 27.2, 23 November. Bars compare only within a row.')}</p>
+        <p>{t('也有比不过的时候。12 月 29 日，3 个 agent 各开一个新 worktree，同时编 NetNewsWire，到全部编完：只开 Xcode 自带的编译缓存 67 秒，agent-quay 加 agb 77 秒，什么都不加 82 秒。agb 让同一个项目一次只编一个，同时编就要排队。各测 5 轮取中位数，每轮改的那一处对 agb 有利；没沾上光的第一轮，它要 94 秒。', 'It does not always win. On 29 December three agents built NetNewsWire at once, each in a new worktree. Time until all three were done: 67 s with only Xcode’s own compilation cache, 77 s with agent-quay and agb, 82 s with nothing added. agb builds a project one at a time, so builds at the same moment queue up. Medians of 5 rounds. The edit made each round favoured agb; in the first round, without that help, it took 94 s.')}</p>
+        <p>{t('硬盘：维基百科的缓存共用一份，7.3 GB。不用 agb，每个 worktree 各占 3.9 GB。', 'Disk: Wikipedia’s cache is shared and takes 7.3 GB. Without agb each worktree takes 3.9 GB.')}</p>
+        <p>{t('另有一个 2,400 个文件的 App，早期试验版测得 178 秒对 45 秒，现在的版本还没在它上面测过。', 'An app with 2,400 files took 178 s against 45 s with an early prototype. The current version has not been run on it.')}</p></div></details>
+    </div></section>
+
+    <section class="useit" id="install"><div class="in half">
+      <div><h2>{t('两步装好', 'Install in two steps')}</h2><ol><li><b>{t('装命令，要有 Rust 1.85 以上', 'Install the command (needs Rust 1.85 or later)')}</b><code set:html={sh(cmd)} /></li><li><b>{t('把 skill 链接给 agent', 'Link the skill for your agent')}</b><code set:html={sh('git clone https://github.com/xiatiandeairen/agent-build')} /><code>mkdir -p ~/.claude/skills && ln -sfn <span class="nw">"$PWD/agent-build/skill"</span> <span class="nw">~/.claude/skills/agent-build</span></code></li></ol></div>
+      <div><h2>{t('原来怎么敲，还怎么敲', 'Keep the commands you know')}</h2><ul class="daily">{daily.map(([c, s]) => <li><code>{c}</code><span>{s}</span></li>)}</ul><p class="fine">{t(`编错了只打几行，先说哪个文件、哪一行。维基百科那次，${data.lines.toLocaleString('en')} 行变 ${data.alines} 行。`, `On failure it prints a few lines, starting with the file and line. For Wikipedia, ${data.lines.toLocaleString('en')} lines of output became ${data.alines}.`)}</p></div>
+    </div></section>
+
+    <Join lang={lang} repo="agent-build" check="just check" />
+  </main>
+  <footer class="foot" id="others"><div class="in"><a href={address('quay', lang)}><b>agent-quay</b>{t('编译排队，设备有借有还', 'Builds queue up. Devices get returned.')}</a><a href={address('verify', lang)}><b>agent-verify</b>{t('要有结果和证据，才算完', 'Done means results and evidence')}</a><a href={address('home', lang) + '#more'}><b>{t(`全部 ${TOTAL} 个工具`, `All ${TOTAL} tools`)}</b>{t('回作者首页', 'Back to the author’s page')}</a></div></footer>
+  <script type="application/json" id="data" is:inline set:html={JSON.stringify(data)} />
+  <script>import './build.js';</script>
+</Base>
