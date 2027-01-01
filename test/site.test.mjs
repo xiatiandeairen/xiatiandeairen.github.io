@@ -79,3 +79,10 @@ test('nothing private or left over from development is published', () => {
   for (const file of files.filter((f) => /\.(html|js|css|json|xml|svg|txt)$/.test(f)))
     for (const [what, pattern] of Object.entries(leaks)) assert.doesNotMatch(read(file), pattern, `${what} in ${file}`);
 });
+
+test('the pages with the scene fetch its script together with the page', () => {
+  for (const page of ['index.html', 'en/index.html', 'film/index.html', 'en/film/index.html']) {
+    const preloaded = [...read(page).matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map(([, path]) => path.slice(1));
+    assert.ok(preloaded.some((path) => read(path).includes('transformFeedbackVaryings')), `${page} finds out about the scene one round trip late`);
+  }
+});
