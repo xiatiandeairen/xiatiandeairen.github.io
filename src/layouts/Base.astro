@@ -50,6 +50,8 @@ const { GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION, CF_ANALYTICS_TOKEN } =
         r.classList.add('js'); if (t) r.dataset.theme = t;
         r.classList.toggle('dark', t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches); }
     </script>
+    {/* Fetches the next page while the pointer rests on its link. Only the HTML: no script runs, so no visit is counted. */}
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] })} />
     <slot name="head" />
     {CF_ANALYTICS_TOKEN && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })} />}
   </head>
