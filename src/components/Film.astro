@@ -23,12 +23,11 @@ const copy = home[lang];
   <nav class="top-nav" style="position:fixed"><div class="wrap"><a href={address('home', lang)} id="back">{copy.film.back}</a><ThemeToggle lang={lang} /></div></nav>
   <main><Story copy={copy} lang={lang} heading="h1" /></main>
   <script>
-    import { play } from '../story/index.js';
     // Came from this site: go back to where they were. Opened directly: the link leads home.
     document.getElementById('back')!.addEventListener('click', (e) => { if (document.referrer.startsWith(location.origin) && history.length > 1) { e.preventDefault(); history.back(); } });
     const root = document.documentElement;
     root.classList.add('ready');
     if (root.classList.contains('live'))
-      play().catch((error) => { console.error(error); root.classList.remove('live'); });
+      import('../story/index.js').then((m) => m.play()).catch((error) => { console.error(error); root.classList.remove('live'); });
   </script>
 </Base>

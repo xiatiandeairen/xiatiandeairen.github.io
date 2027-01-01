@@ -3,7 +3,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-const IMPORT = /(?:\bfrom|\bimport)\s*["']([^"']+\.js)["']/g;
+const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*["'`]([^"'`]+\.js)["'`]/g; // both import … from and import()
 const named = (code, base) => [...code.matchAll(IMPORT)].map(([, path]) => new URL(path, base).pathname);
 
 export default function preloadModules() {

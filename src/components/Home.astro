@@ -81,12 +81,11 @@ const { end } = copy;
   </div></footer>
 
   <script>
-    import { play } from '../story/index.js';
     for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href^=http]')) a.target = '_blank';
     const root = document.documentElement;
     root.classList.add('ready');
     if (root.classList.contains('live'))
-      play().catch((error) => { console.error(error); root.classList.remove('live'); });
+      import('../story/index.js').then((m) => m.play()).catch((error) => { console.error(error); root.classList.remove('live'); });
     const picks = [...document.querySelectorAll('.picker button')], fixes = [...document.querySelectorAll('.fix')];
     picks.forEach((button, i) => button.addEventListener('click', () => {
       picks.forEach((other, j) => other.setAttribute('aria-pressed', String(i === j)));
