@@ -58,6 +58,10 @@
 .live .hud { display: block; position: sticky; bottom: 0; height: 0; z-index: 2; pointer-events: none; font-size: 13px; line-height: 1.5; color: var(--sub); }
 .hud .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-bottom: 18px; transform: translateY(-100%); }
 
+/* The film plays as you scroll; it says so until you do. */
+.cue { position: absolute; inset: auto 0 20px; margin: 0; text-align: center; font-size: 15px; color: var(--ink); transition: opacity 0.3s; }
+.cue.gone { opacity: 0; }
+
 /* Sections under the scene */
 .band { padding-block: clamp(80px, 11vw, 160px); }
 .head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 24px 64px; align-items: end; margin-bottom: clamp(40px, 6vw, 88px); }
@@ -101,5 +105,7 @@
   #speech span { max-width: 190px; }
   #speech b { padding: 5px 10px; font-size: 14px; }
   .hud .hint { display: none; }
+  .cue:not(.gone) + .wrap { opacity: 0; } /* one line of room: the numbers wait until the hint has gone */
+  .hud .wrap { transition: opacity 0.3s; }
   .head, .fixes { grid-template-columns: minmax(0, 1fr); }
 }

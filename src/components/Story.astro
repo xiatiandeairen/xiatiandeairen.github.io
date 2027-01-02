@@ -39,6 +39,7 @@ const textOf = (line: string | { boss: string }) => (typeof line === 'string' ? 
   </div>
   <div class="subtitle" aria-hidden="true"><p id="subtitle"></p></div>
   <div class="hud mono" aria-hidden="true">
+    <p class="cue" id="cue">{copy.hud.cue}</p>
     <div class="wrap">
       <span><span id="voxels">0</span> {copy.hud.voxels} · <span id="fps">60</span> fps · {copy.hud.renderer}</span>
       <span class="hint">{copy.hud.hint}</span>

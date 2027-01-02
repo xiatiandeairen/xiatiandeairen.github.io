@@ -4,8 +4,8 @@ import { LINKS } from './site.js';
 /** Tools with a page of their own. `robot` is where its robot stands in the opening scene. */
 export const main = [
   { id: 'quay', name: 'agent-quay', robot: -58 },
-  { id: 'build', name: 'agent-build', robot: -12 },
-  { id: 'verify', name: 'agent-verify', robot: 59 },
+  { id: 'build', name: 'agent-build', robot: -36 },
+  { id: 'verify', name: 'agent-verify', robot: 13 },
 ];
 
 /** The rest, which link to GitHub. */

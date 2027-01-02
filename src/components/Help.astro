@@ -1,11 +1,13 @@
 ---
-// What a visitor can bring, before the film. Rows with a pull request link to the fix, the others start an email.
+// What a visitor can bring, before the film. Rows with a pull request open that fix in the section below, the others start an email.
 import type { home } from '../copy/home.js';
+import { FIXES } from '../data/fixes.js';
 import { LINKS } from '../data/site.js';
 import Robot from './Robot.astro';
 
 const { copy } = Astro.props as { copy: (typeof home)['en']['help'] };
 const mail = `mailto:${LINKS.mail}`;
+const fixOf = (pr: string) => FIXES.findIndex((fix) => pr === `${fix.repo}/pull/${fix.number}`);
 ---
 
 <section id="help">
@@ -17,9 +19,9 @@ const mail = `mailto:${LINKS.mail}`;
     <ul>
       {copy.rows.map(({ what, more, pr }) => (
         <li>
-          <a href={pr ? `https://github.com/${pr}` : mail}>
+          <a href={pr ? '#upstream' : mail} data-fix={pr && fixOf(pr)}>
             <strong>{what}</strong>
-            <span class="go">{pr ? copy.fix : copy.write}<i aria-hidden="true">{pr ? '↗' : '→'}</i></span>
+            <span class="go">{pr ? copy.fix : copy.write}<i aria-hidden="true">{pr ? '↓' : '→'}</i></span>
             <span class="more">{more}</span>
           </a>
         </li>

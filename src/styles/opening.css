@@ -3,7 +3,7 @@
 .p .line { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.5; font-weight: 500; text-wrap: pretty; }
 .p .act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 16px; }
 .p .act a:first-child { text-decoration: underline; text-decoration-color: var(--quiet); text-underline-offset: 0.22em; padding-block: 8px; }
-.p .film { padding: 8px 16px; border: 1px solid var(--quiet); border-radius: 99px; line-height: 1.6; font-size: 15px; font-weight: 500; } .p .film::before { content: '▶'; font-size: 10px; margin-right: 8px; vertical-align: 1px; } .p .film:hover { border-color: var(--ink); }
+.p .film { margin-left: 3px; padding: 5px 14px; box-shadow: var(--pixel); line-height: 1.6; font-size: 15px; font-weight: 500; } .p .film::before { content: '▶'; font-size: 10px; margin-right: 8px; vertical-align: 1px; } .p .film:hover { background: var(--ink); color: var(--bg); }
 .cards strong { display: block; font-weight: 600; letter-spacing: -0.03em; line-height: 1.25; }
 .sayline { display: flex; justify-content: space-between; align-items: center; gap: 16px 40px; }
 /* The scene fills the first screen; the line and the three cards stand in front of it. */
@@ -36,8 +36,10 @@
 ::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
 #t-quay { view-transition-name: aq-board; }
 .rest8 { font-size: 16px; color: var(--sub); padding-block: 4px; } .rest8:hover { color: var(--acc); }
-.p-b .line { font-size: 18px; } .p-b .over { grid-template-columns: minmax(0, 5fr) minmax(0, 11fr); }
+/* The cards start where the robots do, so that every tail can reach the robot that is talking. */
+.p-b .line { font-size: 18px; } .p-b .over { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
 @media (max-width: 899px) { .p-b .over { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 900px) and (max-width: 1199px) { .p-b .over { gap: 28px; } .p-b .cards { gap: 14px; } .p-b .cards a { padding-inline: 12px; } .p-b .cards strong { font-size: 18px; } .p-b .cards b { font-size: 15px; } }
 
 .cards span { text-wrap: balance; } #helpbox { border-top: 1px solid var(--line); }
 @media (min-width: 900px) { #helpbox #help { padding-block: 96px; } }

@@ -9,18 +9,18 @@ export const home = {
   zh: {
     title: '夏天的爱人',
     line: '几个 AI agent 挤在一台 Mac 上会打⁠架。每遇到一种，我就做一个工具。',
-    nav: { all: (n) => `全部 ${n} 个工具`, upstream: '修过的项目', other: 'EN' },
+    nav: { more: (n) => `另外 ${n} 个工具`, upstream: '修过的项目', other: 'EN' },
     tools: {
       quay: { yell: '机器又没轮到我！', text: '编译排队，设备有借有还' },
       build: { yell: '又要从头编？', text: '换了 worktree，也接着上次编' },
       verify: { yell: '做完了！真的！', text: '拿得出证据，才算做完' },
     },
-    more: { link: (n) => `还有 ${n} 个，各管一件 ↓`, heading: '其他工具，各管一件' },
-    film: { link: '看短片', title: '短片', description: '短片：一个人、六个 agent 和一台 Mac。', back: '← 回首页' },
+    more: { link: (n) => `还有 ${n} 个，各管一件 ↓`, heading: '另外几个，各管一件' },
+    film: { link: '看短片', title: '短片', description: '短片：一个人、六个 agent 和一台 Mac。', back: '← 回首页', after: '戏里的麻烦，各有一个工具' },
     intro: '我写 iOS 和 Rust，之前在 TikTok。现在给 AI agent 造工具。',
     canvas: '几万个立体方块组成的像素人物和六个机器人，随滚动变换成编译时间轴、三台手机和一道闸门',
     still: (title) => `像素场景：${title}`,
-    hud: { voxels: '个体素', renderer: 'WebGL2，没用图形库', hint: '移动鼠标推开它们，点一下炸开' },
+    hud: { voxels: '个体素', renderer: 'WebGL2，没用图形库', cue: '往下滚，开演 ↓', hint: '移动鼠标推开它们，点一下炸开' },
     yells: ['喂！', '别点我', '我在编译！', '又来？', '轻点', '谁干的'],
     scenes: [
       {
@@ -67,7 +67,7 @@ export const home = {
     },
     upstream: {
       heading: ['依赖的项目坏了，', '就去修它'],
-      lede: (prs, repos) => `${prs} 个 PR 合进了 ${repos} 个上游项目。点开看改了什么。`,
+      lede: (prs, repos) => `${prs} 个 PR 合进了 ${repos} 个上游项目。先看三个，点开看改了什么。`,
       all: (prs) => `全部 ${prs} 个`,
     },
     end: {
@@ -84,14 +84,14 @@ export const home = {
   en: {
     title: 'Theo Xia: tools for running several AI agents on one Mac',
     line: 'AI agents sharing one Mac get in each other’s way. Each time they do, I build a tool.',
-    nav: { all: (n) => `All ${n} tools`, upstream: 'Upstream', other: '中文' },
+    nav: { more: (n) => `${n} more tools`, upstream: 'Upstream', help: 'iOS help', other: '中文' },
     tools: {
       quay: { yell: 'Is it my turn yet?', text: 'Builds queue up. Devices get returned.' },
       build: { yell: 'From scratch? Again?', text: 'New worktree, no rebuild from scratch.' },
       verify: { yell: 'Done! Really!', text: 'Agents prove it works before they say done.' },
     },
     more: { link: (n) => `${n} more, one job each ↓`, heading: 'The rest, one job each' },
-    film: { link: 'Watch the film', title: 'Film', description: 'A short film: one human, six agents, one Mac.', back: '← Back' },
+    film: { link: 'Watch the film', title: 'Film', description: 'A short film: one human, six agents, one Mac.', back: '← Back', after: 'Each of those fights got a tool' },
     // Only the English page opens with this. A row with a pull request shows its fix; one without starts an email.
     help: {
       heading: ['Stuck on iOS?', 'I can help.'],
@@ -102,13 +102,13 @@ export const home = {
         { what: 'A setting is on, but does nothing', more: 'A compiler flag, silently dropped. Swift merged my fix.', pr: 'swiftlang/swift-build/pull/2000' },
       ],
       write: 'Write to me',
-      fix: 'GitHub',
+      fix: 'The fix',
       say: 'What are you stuck on?',
     },
     intro: 'I write iOS and Rust. Ex-TikTok. Now I build tools for AI agents.',
     canvas: 'A pixel person and six robots made of thousands of cubes, turning into a build timeline, three phones and a gate as you scroll',
     still: (title) => `Voxel scene: ${title}`,
-    hud: { voxels: 'voxels', renderer: 'raw WebGL2', hint: 'Move to push them aside, click to blow them up' },
+    hud: { voxels: 'voxels', renderer: 'raw WebGL2', cue: 'Scroll to play ↓', hint: 'Move to push them aside, click to blow them up' },
     yells: ['Hey!', 'Hands off', 'I’m compiling!', 'Again?', 'Easy!', 'Who did that?'],
     scenes: [
       {
@@ -155,7 +155,7 @@ export const home = {
     },
     upstream: {
       heading: ['When a dependency', 'breaks, I fix it'],
-      lede: (prs, repos) => `${prs} pull requests merged into ${repos} upstream projects. Pick one to see the change.`,
+      lede: (prs, repos) => `${prs} pull requests merged into ${repos} upstream projects. Here are three; pick one to see the change.`,
       all: (prs) => `All ${prs}`,
     },
     end: {

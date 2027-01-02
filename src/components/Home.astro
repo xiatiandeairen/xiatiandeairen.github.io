@@ -4,7 +4,7 @@ import '../styles/opening.css';
 import '../styles/lower.css';
 import { home } from '../copy/home.js';
 import { address, both, LINKS, SITE } from '../data/site.js';
-import { gh, main, more, TOTAL } from '../data/tools.js';
+import { gh, main, more } from '../data/tools.js';
 import Base from '../layouts/Base.astro';
 import Help from './Help.astro';
 import ThemeToggle from './ThemeToggle.astro';
@@ -30,7 +30,8 @@ const { end } = copy;
   <nav class="top-nav"><div class="wrap">
     <a href="#first">{SITE[lang].name}</a>
     <div>
-      <a href="#more">{copy.nav.all(TOTAL)}</a>
+      {'help' in copy.nav && <a href="#help">{copy.nav.help}</a>}
+      <a href="#more" class:list={['help' in copy.nav && 'wide']}>{copy.nav.more(more.length)}</a>
       <a href="#upstream" class="wide">{copy.nav.upstream}</a>
       <a href={address('home', lang === 'en' ? 'zh' : 'en')} hreflang={lang === 'en' ? 'zh' : 'en'} id="en">{copy.nav.other}</a>
       <ThemeToggle lang={lang} />
@@ -62,7 +63,7 @@ const { end } = copy;
 
     <section class="rest" id="more"><div class="wrap">
       <h2>{copy.more.heading}</h2>
-      <ul class="index">{more.map((tool) => <li><a href={gh(tool.name)}><b>{tool.name}</b><span>{tool[lang]}</span><i aria-hidden="true">→</i></a></li>)}</ul>
+      <ul class="index">{more.map((tool) => <li><a href={gh(tool.name)}><b>{tool.name}</b><span>{tool[lang]}</span><i aria-hidden="true">↗</i></a></li>)}</ul>
     </div></section>
 
     {'help' in copy && <div id="helpbox"><Help copy={copy.help} /></div>}
@@ -87,9 +88,11 @@ const { end } = copy;
     if (root.classList.contains('live'))
       import('../story/index.js').then((m) => m.play()).catch((error) => { console.error(error); root.classList.remove('live'); });
     const picks = [...document.querySelectorAll('.picker button')], fixes = [...document.querySelectorAll('.fix')];
-    picks.forEach((button, i) => button.addEventListener('click', () => {
+    const pick = (i: number) => {
       picks.forEach((other, j) => other.setAttribute('aria-pressed', String(i === j)));
       fixes.forEach((fix, j) => fix.classList.toggle('on', i === j));
-    }));
+    };
+    picks.forEach((button, i) => button.addEventListener('click', () => pick(i)));
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-fix]')) a.addEventListener('click', () => pick(Number(a.dataset.fix)));
   </script>
 </Base>

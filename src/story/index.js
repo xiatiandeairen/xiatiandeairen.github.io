@@ -191,7 +191,7 @@ export async function play() {
       ray: { origin: eye, direction: poke ? normalize(sub(poke, eye)) : rayTo([pointer.x, pointer.y]) },
     });
     engine.draw({ camera: matrix, eye, ring, dark: theme.dark });
-    // Each card's tail points at the robot that says it.
+    // Each card's tail points at the robot that says it. The columns in opening.css keep the card under that robot.
     for (const card of document.querySelectorAll('[data-robot]')) {
       const [x, , z] = [66 + Number(card.dataset.robot), 0, 17];
       const clip = project(matrix, [x, 2, z]);
@@ -274,6 +274,8 @@ function createSpeech() {
         b.element.style.setProperty('--tail', `${clamp(px - left, 26 - half, half - 26)}px`);
         b.element.style.transform = `translate(${left}px, ${(0.5 - clip[1] / 2) * view.height}px)`;
       }
+
+      document.getElementById('cue')?.classList.toggle('gone', scene > 0 || progress > 0.38);
 
       const { text } = copy[scene].subtitles.findLast((s) => progress >= s.from);
       if (text === shown) return;

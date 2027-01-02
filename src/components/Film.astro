@@ -2,6 +2,7 @@
 import '../styles/home.css';
 import { home } from '../copy/home.js';
 import { address, both } from '../data/site.js';
+import { main } from '../data/tools.js';
 import Base from '../layouts/Base.astro';
 import Story from './Story.astro';
 import ThemeToggle from './ThemeToggle.astro';
@@ -21,7 +22,22 @@ const copy = home[lang];
   </script>
   <style is:inline slot="head">@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <nav class="top-nav" style="position:fixed"><div class="wrap"><a href={address('home', lang)} id="back">{copy.film.back}</a><ThemeToggle lang={lang} /></div></nav>
-  <main><Story copy={copy} lang={lang} heading="h1" /></main>
+  <main>
+    <Story copy={copy} lang={lang} heading="h1" />
+    <section class="after"><div class="wrap">
+      <h2>{copy.film.after}</h2>
+      <ul>{main.map(({ id, name }) => <li><a href={address(id, lang)}>“{copy.tools[id].yell}”<strong>{name} <i aria-hidden="true">→</i></strong><span>{copy.tools[id].text}</span></a></li>)}</ul>
+    </div></section>
+  </main>
+  <style>
+    .after { position: relative; z-index: 3; padding-block: 72px; border-top: 1px solid var(--line); background: var(--bg); }
+    .after h2 { font-size: 30px; }
+    .after ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px 48px; margin: 32px 0 0; padding: 0; list-style: none; }
+    .after a { display: block; font-size: 17px; line-height: 1.5; text-decoration: none; }
+    .after strong { display: block; margin: 4px 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; color: var(--red); }
+    .after i { font-style: normal; font-weight: 400; color: var(--sub); }
+    .after span { font-size: 15px; color: var(--sub); }
+  </style>
   <script>
     // Came from this site: go back to where they were. Opened directly: the link leads home.
     document.getElementById('back')!.addEventListener('click', (e) => { if (document.referrer.startsWith(location.origin) && history.length > 1) { e.preventDefault(); history.back(); } });
