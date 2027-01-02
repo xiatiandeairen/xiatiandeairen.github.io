@@ -36,6 +36,8 @@ jobs:
           BING_SITE_VERIFICATION: ${{ secrets.BING_SITE_VERIFICATION }}
           CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
       - run: pnpm test
+      # The key file for the IndexNow step below.
+      - run: printf %s "$GITHUB_SHA" > "dist/$GITHUB_SHA.txt"
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:
@@ -54,3 +56,15 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+      # Tells Bing and the other IndexNow engines which pages to fetch again. They check that the site serves the key,
+      # which is the commit the build job published as a file. A failure here never fails the deployment.
+      - name: Notify IndexNow
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -o pipefail
+          curl -fsS --retry 3 "${SITE}sitemap-0.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//' \
+            | jq -Rn --arg key "$GITHUB_SHA" '[inputs] | {host: (.[0] | split("/")[2]), key: $key, urlList: .}' \
+            | curl -fsS --retry 3 -H 'Content-Type: application/json; charset=utf-8' --data @- https://api.indexnow.org/indexnow

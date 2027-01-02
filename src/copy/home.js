@@ -7,7 +7,7 @@ const slow = seconds(plain[MAX]);
 
 export const home = {
   zh: {
-    title: '夏天的爱人',
+    title: '夏天的爱人：在一台 Mac 上同时跑多个 AI agent 的开源工具',
     line: '几个 AI agent 挤在一台 Mac 上会打⁠架。每遇到一种，我就做一个工具。',
     nav: { more: (n) => `另外 ${n} 个工具`, upstream: '修过的项目', other: 'EN' },
     tools: {

@@ -17,6 +17,8 @@ interface Props {
 const { title, description, lang = 'zh', card = '/cards/home.png', article = false, theme = {}, translations } = Astro.props;
 const missing = Astro.url.pathname.startsWith('/404');
 const absolute = (path: string) => new URL(path, Astro.site).href;
+// The copy may carry word joiners that keep a word on one line. Search engines and share cards get plain text.
+const plain = description.replaceAll('\u2060', '');
 const { GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION, CF_ANALYTICS_TOKEN } = process.env;
 ---
 
@@ -26,7 +28,7 @@ const { GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION, CF_ANALYTICS_TOKEN } =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={plain} />
     {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={absolute(Astro.url.pathname)} />}
     {translations && <link rel="alternate" hreflang="zh" href={absolute(translations.zh)} />}
     {translations && <link rel="alternate" hreflang="en" href={absolute(translations.en)} />}
@@ -37,7 +39,7 @@ const { GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION, CF_ANALYTICS_TOKEN } =
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0f14" />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={plain} />
     {!missing && <meta property="og:url" content={absolute(Astro.url.pathname)} />}
     <meta property="og:image" content={absolute(card)} />
     <meta property="og:image:width" content="1200" />

@@ -86,3 +86,9 @@ test('the pages with the scene fetch its script together with the page', () => {
     assert.ok(preloaded.some((path) => read(path).includes('transformFeedbackVaryings')), `${page} finds out about the scene one round trip late`);
   }
 });
+
+test('search engines and share cards get plain text', () => {
+  for (const file of files.filter((f) => f.endsWith('.html')))
+    for (const [tag] of read(file).matchAll(/<title>[^<]*|<meta (?:name|property)="[^"]*(?:title|description)"[^>]*>/g))
+      assert.doesNotMatch(tag, /[\u200b-\u200d\u2060\ufeff]/, `invisible character in ${file}: ${tag}`);
+});

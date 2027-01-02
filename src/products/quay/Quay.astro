@@ -19,14 +19,14 @@ const used = [['Xcode', 1891], ['Cargo', 490], ['SwiftPM', 159], ['Gradle', 102]
 const alarm = [[176, 0], [41, 0], [76, 4], [43, 33], [88, 0], [55, 0], [25, 0], [36, 0]];
 const daily = [['aq run -- ./test.sh', t('编译、跑测试，前面加上它', 'Put it in front of builds and tests')], ['aq hold ios-sim', t('借一台模拟器，用完 aq release 还', 'Borrow a simulator; aq release gives it back')], ['aq status --top', t('看谁在跑、谁在等', 'See who is running and who waits')]];
 ---
-<Base theme={{ 'data-tool': 'quay' }} translations={both('quay')} card={`/cards/agent-quay${en ? '-en' : ''}.png`} lang={lang} title="agent-quay" description={t('几个 AI agent 共用一台 Mac 时，编译排队，模拟器和测试账号轮流借。macOS，开源。', 'Run several AI agents on one Mac: builds queue up, simulators and test accounts go to one agent at a time. macOS, open source.')}>
+<Base theme={{ 'data-tool': 'quay' }} translations={both('quay')} card={`/cards/agent-quay${en ? '-en' : ''}.png`} lang={lang} title={t('agent-quay：多个 AI agent 共用一台 Mac，编译排队、模拟器轮流借', 'agent-quay: queue builds and share iOS simulators between AI agents')} description={t('几个 Claude Code 会话同时干活，抢同一个 iOS 模拟器、一起编译把内存占满？agent-quay 让编译和测试排队，模拟器、真机和测试账号轮流借。macOS，开源。', 'Several AI coding agents on one Mac fight over iOS simulators and run out of memory building at once. agent-quay queues builds and tests, and lends simulators, phones and test accounts to one agent at a time. macOS, open source.')}>
   <style is:inline slot="head">@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <nav class="nav"><div class="in"><a class="brand" href="#first"><img src={logo.src} width="28" height="28" alt="" /><b>agent-quay</b></a><div><a href="#real">{t('实测', 'In use')}</a><a href="#works" class="wide">{t('支持什么', 'Works with')}</a><a href="#install">{t('安装', 'Install')}</a><a href={gh('agent-quay')}>GitHub</a><a href={address('home', lang) + (en ? '#help' : '')} id="back" class="wide">{t('作者', 'Author')}</a><a href={address('quay', en ? 'zh' : 'en')} hreflang={en ? 'zh' : 'en'}>{en ? '中文' : 'EN'}</a><ThemeToggle lang={lang} /></div></div></nav>
   <main>
     <section class="hero" id="first"><div class="in">
       <div class="pitch">
         <div><h1>{t('一台 Mac，', 'One Mac, ')}<span>{t('放心多开几个 agent', 'more agents, no meltdown')}</span></h1>
-        <p class="sub">{t('编译排队，模拟器和测试账号轮流借。内存不够，后来的等一等。', 'Builds queue up. Simulators and test accounts go to one agent at a time. When memory runs short, the next one waits.')}</p></div>
+        <p class="sub">{t('几个 AI agent 同时干活，编译排队，iOS 模拟器和测试账号轮流借。内存不够，后来的等一等。', 'When several AI agents work at once, builds queue up. iOS simulators and test accounts go to one agent at a time. When memory runs short, the next one waits.')}</p></div>
         <div class="get" id="get"><button data-copy><code>{cmd}</code><span>{t('复制', 'Copy')}</span></button><p>{t('macOS，开源，命令叫 aq。', 'macOS, open source. The command is aq.')}<br />{t('再装上', 'Add the')} <a href="#install">{t('Claude Code 插件', 'Claude Code plugin')}</a>{t('，agent 自己会用。', ' and agents use it on their own.')}</p></div>
       </div>
       <div class="stage" id="stage">
