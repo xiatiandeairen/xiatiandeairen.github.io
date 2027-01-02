@@ -23,7 +23,8 @@
 
 }
 
-.p-b #speech { display: none !important; } .p span { text-wrap: pretty; }
+/* At home the cards do the talking; a robot only yells when it is clicked. */
+.p-b #speech span:not(.yell) { display: none; } .p span { text-wrap: pretty; }
 @media (max-width: 899px) { .live .p-b #story canvas { margin-top: 56px; } }
 
 .p i { font-style: normal; } .cards strong i { color: var(--quiet); font-weight: 400; transition: translate 0.2s var(--glide); display: inline-block; } .cards a:hover strong i { translate: 4px 0; color: var(--acc); }
@@ -35,7 +36,7 @@
 
 ::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
 #t-quay { view-transition-name: aq-board; }
-.rest8 { font-size: 16px; color: var(--sub); padding-block: 4px; } .rest8:hover { color: var(--acc); }
+.me { font-size: 16px; line-height: 1.5; color: var(--sub); text-wrap: balance; } .rest8 { font-size: 16px; color: var(--sub); padding-block: 4px; } .rest8:hover { color: var(--acc); }
 /* The cards start where the robots do, so that every tail can reach the robot that is talking. */
 .p-b .line { font-size: 18px; } .p-b .over { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
 @media (max-width: 899px) { .p-b .over { grid-template-columns: minmax(0, 1fr); } }

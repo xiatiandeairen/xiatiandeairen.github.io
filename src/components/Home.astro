@@ -52,6 +52,7 @@ const { end } = copy;
       <div class="wrap over">
         <div class="sayline">
           <p class="line">{copy.line}</p>
+          {!('help' in copy) && <p class="me">{copy.intro}</p>}
           <a class="rest8" href="#more">{copy.more.link(more.length)}</a>
           <p class="act"><a href={`mailto:${LINKS.mail}`}>{LINKS.mail}</a><a class="film" href={address('film', lang)}>{copy.film.link}</a></p>
         </div>
