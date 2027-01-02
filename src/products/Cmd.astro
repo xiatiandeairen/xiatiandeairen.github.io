@@ -1,0 +1,5 @@
+---
+// A command to run, with its copy button.
+const { lang = 'zh', html } = Astro.props;
+---
+<button class="cmd" data-copy><code set:html={html} /><span>{lang === 'en' ? 'Copy' : '复制'}</span></button>

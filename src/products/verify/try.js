@@ -11,7 +11,7 @@ const dot = (r) => (st[r.id] ? (rev && r.doubt ? 'doubt' : r.ask ? 'ask' : 'yes'
 function list() {
   box.insertBefore(ev, slim.matches && sel < 0 ? box.firstChild : box.querySelector('.deliver'));
   $('rules').innerHTML = R.map((r, k) => `<li class="${dot(r)}${k === sel ? ' sel' : ''}"><button data-k="${k}" aria-pressed="${k === sel}"><i></i><b>${r.name}</b><em>${word[dot(r)]}</em></button></li>`).join('');
-  $('cnt').textContent = `${R.length - left().length} / 10`; if (slim.matches && sel >= 0) $('rules').children[sel].append(ev);
+  const off = R.filter((r) => r.doubt).length; $('cnt').textContent = rev ? off : `${R.length - left().length} / 10`; $('cnt').nextElementSibling.textContent = rev ? t9('条对不上', 'do not match') : t9('条有证据', 'have evidence'); if (slim.matches && sel >= 0) $('rules').children[sel].append(ev);
 }
 const miss = async () => { for (const li of $('rules').querySelectorAll('.none')) { li.classList.remove('hit'); li.offsetWidth; li.classList.add('hit'); await wait(45); } };
 
@@ -21,15 +21,15 @@ const pane = (note = '') => {
   const r = R[sel], on = st[r.id];
   ev.innerHTML = `<p class="kind">${on ? r.kind : t9('规矩', 'Rule')}</p><h3>${on ? r.line : r.name}</h3><p class="rule">${r.rule}</p>` + (on
     ? `<div class="proofs">${r.html}</div>${rev && r.doubt ? `<p class="doubtline"><b>${t9('审的 agent 说', 'The reviewer says')}</b>${r.doubt}</p>` : ''}<a href="${PAGE}#c-${r.id}">${t9('在报告里看', 'See it in the report')}</a>`
-    : `<div class="pick"><button class="go" id="check">${t9('去查这一条', 'Check this one')}</button><button class="ghost" id="fake">${t9('贴一张没有的截图', 'Cite a missing screenshot')}</button></div><p class="no">${note}</p><div class="need">${r.need.map((n) => `<span>${n}</span>`).join('')}</div>`);
+    : `<div class="pick"><button class="ghost" id="check">${t9('去查这一条', 'Check this one')}</button><button class="ghost" id="fake">${t9('贴一张没有的截图', 'Cite a missing screenshot')}</button></div><p class="no">${note}</p><div class="need">${r.need.map((n) => `<span>${n}</span>`).join('')}</div>`);
   ev.querySelector('video')?.play().catch(() => {}); if (!still) ev.animate([{ opacity: 0.2 }, {}], 260);
 };
 const draw = () => { const n = left().length; list(); $('all').hidden = over || (!n && rev); $('all').textContent = n === 10 ? t9('全部查一遍', 'Check them all') : n ? t9(`把剩下 ${n} 条查完`, `Check the other ${n}`) : t9('请另一个 agent 审', 'Ask another agent'); $('go').textContent = over ? t9('重来', 'Start over') : t9('交活', 'Hand it in'); };
 const reset = () => { st = {}; sel = 0; rev = over = busy = false; draw(); pane(); say(t9('agent 说活干完了。点“交活”，看它放不放行。', 'The agent says it is done. Hand it in and see if av lets you.')); };
 const cover = () => {
   sel = -1; list(); if (slim.matches) scrollTo({ top: box.getBoundingClientRect().top + scrollY - 76, behavior: still ? 'auto' : 'smooth' });
-  const n = [[9, '条，agent 说过了', 'passed, says the agent'], [1, '条，等你定', 'for you to decide'], [5, '处，另一个 agent 说对不上', 'mismatches, says another agent']].map(([k, zh, e]) => `<div><dt>${k}</dt><dd>${t9(zh, e)}</dd></div>`).join('');
-  ev.innerHTML = `<p class="kind">${over ? t9('你收到的', 'What you get') : t9('审完了', 'Reviewed')}</p><h3>${t9('部分可信', 'Partly trusted')}</h3><dl>${n}</dl><p class="rule">${t9('四处标在规矩上了。最弱的这一处，十条规矩都没管到：', 'Four are marked on the rules. The weakest one falls outside all ten:')}</p><figure class="weak"><img src="/products/agent-verify/media/e-weak.webp" alt="${t9('浅色下的 Open only 按钮', 'The Open only button in light mode')}"><figcaption>${t9('“Open only” 对比度 <b>3.79</b>，要求 4.5', '“Open only” contrast <b>3.79</b>, needs 4.5')}</figcaption></figure><a href="${PAGE}">${t9('打开这份报告', 'Open the report')}</a>`;
+  const n = [[9, '条，agent 说通过', 'passed, says the agent'], [1, '条，等你定', 'for you to decide'], [5, '处，另一个 agent 说对不上', 'mismatches, says another agent']].map(([k, zh, e]) => `<div><dt>${k}</dt><dd>${t9(zh, e)}</dd></div>`).join('');
+  ev.innerHTML = `<p class="kind">${over ? t9('你收到的', 'What you get') : t9('审完了', 'Reviewed')}</p><h3>${t9('部分可信', 'Partly trusted')}</h3><dl>${n}</dl><p class="rule">${t9('四处标在规矩上了。最弱的这一处，十条规矩都没管到：', 'Four are marked on the rules. The weakest one falls outside all ten:')}</p><figure class="weak"><img src="/products/agent-verify/media/e-weak.webp" alt="${t9('浅色下的 Open only 按钮', 'The Open only button in light mode')}"><figcaption>${t9('“Open only” 对比度 <b>3.79</b>，要求 4.5', '“Open only” contrast <b>3.79</b>, needs 4.5')}</figcaption></figure><a href="${PAGE}">${t9('打开这份报告', 'Open the report')}</a>${over ? `<a href="#install">${t9('装上它', 'Install it')}</a>` : ''}`;
 };
 // The three automatic rules run as one command, so they are logged together.
 const check = (k) => { const r = R[k]; sel = k; for (const x of AUTO.includes(r) ? AUTO : [r]) st[x.id] = 1; draw(); pane(); };

@@ -1,0 +1,9 @@
+---
+// How every tool page ends: the other two tools, in the words they use on the home page, then the way home and how to take part.
+import Robot from '../components/Robot.astro'; import { home } from '../copy/home.js'; import { address } from '../data/site.js'; import { gh, main, TOTAL } from '../data/tools.js';
+const { lang = 'zh', id, check } = Astro.props, en = lang === 'en', t = (zh, e) => (en ? e : zh), url = gh(`agent-${id}`), say = home[lang].tools;
+---
+<footer class="foot" id="others"><div class="in">
+  <ul>{main.filter((m) => m.id !== id).map((m) => <li><a href={address(m.id, lang)}><q>{say[m.id].yell}</q><b>{m.name} <i aria-hidden="true">→</i></b><span>{say[m.id].text}</span></a></li>)}<li><a class="home" href={address('home', lang)}><Robot width={36} /><span><b>{t(`全部 ${TOTAL} 个工具`, `All ${TOTAL} tools`)} <i aria-hidden="true">→</i></b><span>{t('回作者首页', 'Back to the author’s page')}</span></span></a></li></ul>
+  <p>{t('MIT 或 Apache 2.0 许可。', 'MIT or Apache 2.0. ')}<a href={`${url}/issues/new/choose`}>{t('报问题、提想法', 'Report a bug or share an idea')}</a>{t('，或者', ', or ')}<a href={`${url}/blob/main/CONTRIBUTING.md`}>{t('交一段代码', 'send code')}</a>{check ? <>{t('，交之前先跑 ', ' after running ')}<code>{check}</code></> : ''}{t('。', '.')}</p>
+</div></footer>

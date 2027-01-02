@@ -3,7 +3,7 @@ import { grow, seen } from '../grow.js';
 const en = document.documentElement.lang === 'en', t9 = (zh, e) => (en ? e : zh);
 const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, slim = matchMedia('(max-width: 899px)');
 for (const a of document.querySelectorAll('a[href^=http]')) a.target = '_blank';
-for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => { const s = b.querySelector('span'); try { await navigator.clipboard.writeText(b.querySelector('code').textContent); s.textContent = t9('已复制', 'Copied'); } catch { s.textContent = t9('请手动复制', 'Copy by hand'); } setTimeout(() => (s.textContent = t9('复制', 'Copy')), 1600); });
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => { const s = b.querySelector(':scope > span'); try { await navigator.clipboard.writeText(b.querySelector('code').textContent); s.textContent = t9('已复制', 'Copied'); } catch { s.textContent = t9('请手动复制', 'Copy by hand'); } setTimeout(() => (s.textContent = t9('复制', 'Copy')), 1600); });
 
 const cut = (s, w) => (s.length <= w ? s.padEnd(w) : s.slice(0, w - 1) + '…'), clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const tint = { running: 'g', queued: 'y', held: 'c', waiting: 'm' }, line = (h, k) => `<span class="row"${k ? ` data-k="${k}"` : ''}>${h || ' '}</span>`;
@@ -28,7 +28,7 @@ function board(box, f, max = 6, share = 0) {
     if (st0.has(k) && st0.get(k) !== r.st) e.animate([{ background: 'color-mix(in srgb, var(--useb) 35%, transparent)' }, { background: 'transparent' }], 900); }
   was.set(box, new Map([...f.tasks, ...f.holds].map((r) => [r.id, r.st])));
 }
-const watch = (el, fn) => { let on = true; seen(el, (v) => (on = v)); let t0 = performance.now(); setInterval(() => { const t = performance.now(), dt = Math.min(1, (t - t0) / 1000); t0 = t; if (on && !document.hidden) fn(dt); }, 250); };
+const watch = (el, fn, every = 250) => { let on = true; seen(el, (v) => (on = v)); let t0 = performance.now(); setInterval(() => { const t = performance.now(), dt = Math.min(1, (t - t0) / 1000); t0 = t; if (on && !document.hidden) fn(dt); }, every); };
 
 // First screen: one measured run. The curves stand still; only the playhead and the board move.
 const top = $('top'), D = JSON.parse($('ab').textContent), at = (s, t) => { let a = s[0]; for (const p of s) { if (p[0] > t) break; a = p; } return a; };
@@ -41,7 +41,7 @@ function frame(t) {
   return { cpu: p[4], mem: p[1], disk: 77, heavy, slots: 2, tasks, holds };
 }
 {
-  const seek = $('seek'), FROM = Number(seek.min), END = Number(seek.max), START = 146; let t = still ? 215 : START, play = !still, hold = 0;
+  const seek = $('seek'), FROM = Number(seek.min), END = Number(seek.max), START = 194; let t = still ? 215 : START, play = !still, hold = 0;
   const show = () => { board(top, frame(t), 2, slim.matches ? 0 : 1); $('head').style.left = `${((t - FROM) / (END - FROM)) * 100}%`; seek.value = t; };
   const set = (p) => { play = p; $('toggle').textContent = p ? t9('暂停', 'Pause') : t9('播放', 'Play'); };
   seek.addEventListener('input', () => { t = Number(seek.value); set(false); show(); });
@@ -55,14 +55,14 @@ grow($('top'));
   const box = $('gantt'), when = $('when'), W = JSON.parse($('led').textContent), N = W.span, STOP = 560, out = [...$('now').children]; let t = still ? STOP : 0, auto = !still;
   const sum = (l) => Math.round(l.reduce((a, w) => a + w[4], 0));
   const show = () => { const run = W.window.filter((w) => w[1] <= t && t < w[2]), wait = W.window.filter((w) => w[0] <= t && t < w[1]), all = run.concat(wait), m = 597 + Math.floor(t / 60);
-    $('at').classList.toggle('auto', auto); $('at').style.left = `${(t / N) * 100}%`; when.value = t; out[0].textContent = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    $('at').style.left = `${(t / N) * 100}%`; when.value = t; out[0].textContent = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
     out[1].innerHTML = run.length ? t9(`在跑 <strong>${run.length} 个</strong>`, `<strong>${run.length}</strong> running`) : t9('这会儿没活', 'Nothing running');
     out[2].innerHTML = wait.length ? t9(`在排 <strong>${wait.length} 个</strong>`, `<strong>${wait.length}</strong> waiting`) : t9('没人在排', 'Nobody waiting');
     out[3].innerHTML = !run.length ? '' : wait.length ? t9(`用着 ${sum(run)} GB，全放进来要 <strong>${sum(all)} GB</strong>`, `Using ${sum(run)} GB; all at once would need <strong>${sum(all)} GB</strong>`) : t9(`用着 ${sum(run)} GB`, `Using ${sum(run)} GB`); };
   const to = (v) => { auto = false; t = Math.max(0, Math.min(N, v)); show(); };
   when.addEventListener('input', () => to(Number(when.value)));
   when.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) { const r = when.getBoundingClientRect(); to(Math.round(((e.clientX - r.left) / r.width) * N)); } });
-  show(); watch(box, (dt) => { if (!auto) return; t = Math.min(STOP, t + dt * 160); if (t >= STOP) auto = false; show(); });
+  show(); watch(box, (dt) => { if (!auto) return; t = Math.min(STOP, t + dt * 160); if (t >= STOP) auto = false; show(); }, 40); // the line and the words above it read the same moment
 }
 
 for (const a of document.querySelectorAll('a[href="#proof"]')) a.addEventListener('click', () => { $('proof').open = true; });
