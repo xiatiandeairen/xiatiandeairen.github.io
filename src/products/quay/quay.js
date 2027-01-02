@@ -42,7 +42,8 @@ function frame(t) {
 }
 {
   const seek = $('seek'), FROM = Number(seek.min), END = Number(seek.max), START = 194; let t = still ? 215 : START, play = !still, hold = 0;
-  const show = () => { board(top, frame(t), 2, slim.matches ? 0 : 1); $('head').style.left = `${((t - FROM) / (END - FROM)) * 100}%`; seek.value = t; };
+  const same = $('which').textContent, first = t9('头一次跑，跑起来才知道是重活', 'first run: only now known to be heavy');
+  const show = () => { const f = frame(t); board(top, f, 2, slim.matches ? 0 : 1); $('which').textContent = f.heavy > f.slots ? first : same; $('head').style.left = `${((t - FROM) / (END - FROM)) * 100}%`; seek.value = t; };
   const set = (p) => { play = p; $('toggle').textContent = p ? t9('暂停', 'Pause') : t9('播放', 'Play'); };
   seek.addEventListener('input', () => { t = Number(seek.value); set(false); show(); });
   $('toggle').addEventListener('click', () => { if (!play && t >= END) t = START; set(!play); }); set(play); show(); addEventListener('resize', show);

@@ -31,7 +31,7 @@ const { end } = copy;
     <a href="#first">{SITE[lang].name}</a>
     <div>
       {'help' in copy.nav && <a href="#help">{copy.nav.help}</a>}
-      <a href="#more" class:list={['help' in copy.nav && 'wide']}>{copy.nav.more(more.length)}</a>
+      <a href="#more">{copy.nav.more(more.length)}</a>
       <a href="#upstream" class="wide">{copy.nav.upstream}</a>
       <a href={address('home', lang === 'en' ? 'zh' : 'en')} hreflang={lang === 'en' ? 'zh' : 'en'} id="en">{copy.nav.other}</a>
       <ThemeToggle lang={lang} />

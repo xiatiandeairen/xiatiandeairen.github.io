@@ -45,8 +45,9 @@ const daily = [['aq run -- ./test.sh', t('编译、跑测试，前面加上它',
             <i class="head" id="head"></i><input type="range" id="seek" min={FROM} max={END} value={FROM} aria-label={t('左右拖动，看任意一刻的看板', 'Drag to see the board at any moment')} />
           </div>
         </figure>
-        <figure class="board"><figcaption><b>aq status --top</b><span>{t('有 aq 那一遍，同一刻的看板', 'the run with aq, same moment')}</span></figcaption><pre id="top" data-cols="72" aria-label={t('aq 的看板', 'The aq board')}></pre></figure>
+        <figure class="board"><figcaption><b>aq status --top</b><span id="which">{t('有 aq 那一遍，同一刻的看板', 'the run with aq, same moment')}</span></figcaption><pre id="top" data-cols="72" aria-label={t('aq 的看板', 'The aq board')}></pre></figure>
       </div>
+      <noscript><style is:inline set:html={'.board, #toggle, #seek, #head, #now, #at, #when { display: none; } #stage.stage.stage { height: auto; align-self: center; }'} /></noscript>
       <p class="how">{t('36 GB 的 Mac 上实测，这是其中一轮。一共各跑 8 轮：没有 aq，每轮都告警；有 aq，2 轮告警。编译和测试用程序代替。', 'One round, measured on a 36 GB Mac. Over 8 rounds each, memory alerts hit every round without aq and 2 rounds with it. Builds and tests were stand-in programs. ')}<a href="#proof">{t('怎么测的，代价是什么', 'How we tested, and the cost')}</a></p>
     </div></section>
 
@@ -72,9 +73,9 @@ const daily = [['aq run -- ./test.sh', t('编译、跑测试，前面加上它',
     </div></section>
 
     <section class="works" id="works"><div class="in split">
-      <header><h2>{en ? 'It already works with what you use' : <><span class="ph">你在用的，</span><span class="ph">大多已经接上了</span></>}</h2><p>{t('次数是我自己 12 天里真实用过的。', 'The counts are my own real use over 12 days.')}</p></header>
+      <header><h2>{en ? 'It already works with what you use' : <><span class="ph">你在用的，</span><span class="ph">大多已经接上了</span></>}</h2><p>{t('Claude Code 有插件，Codex 交给它一个 skill 文件。次数是我自己 12 天里真实用过的。', 'Claude Code has a plugin; Codex takes a skill file. The counts are my own real use over 12 days.')}</p></header>
       <div><ul class="used">{used.map(([b, n]) => <li><b>{b}</b><p><i style={`width:${(n / used[0][1]) * 100}%`}></i></p><span>{t(`${n.toLocaleString('en')} 次`, n.toLocaleString('en'))}</span></li>)}</ul>
-      <p class="one">{t('Claude Code 有插件，Codex 交给它一个 skill 文件。安卓真机、Mac 上的 App 和别的命令也行。电脑要是 Mac，Linux 和 Windows 还不行。', 'Claude Code has a plugin; Codex takes a skill file. Android phones, Mac apps and any other command work too. You need a Mac; Linux and Windows do not work yet.')}</p></div>
+      <p class="one">{t('安卓真机、Mac 上的 App 和别的命令也行。电脑要是 Mac，Linux 和 Windows 还不行。', 'Android phones, Mac apps and any other command work too. You need a Mac; Linux and Windows do not work yet.')}</p></div>
     </div></section>
 
     <section class="useit" id="install"><div class="in half">

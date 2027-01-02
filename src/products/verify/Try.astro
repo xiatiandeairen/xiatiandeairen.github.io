@@ -1,9 +1,10 @@
 ---
-import './try.css';
+import './try.css'; import { address } from '../../data/site.js';
 const { lang = 'zh' } = Astro.props, t = (zh, e) => (lang === 'en' ? e : zh);
 ---
 <section class="try" id="try"><div class="in">
   <header><h2>{t('你来交活，看能不能糊弄过去', 'Your turn: try to get away with it')}</h2></header>
+  <noscript><style is:inline set:html={'#sheet, #sheet + .fine { display: none; }'} /><p>{t('这一块要开 JavaScript 才能点。十条规矩和每一条的证据，都在', 'This part needs JavaScript. All ten rules and their evidence are in ')}<a href={address('report', lang)}>{t('这份报告', 'the report')}</a>{t('里。', '.')}</p></noscript>
   <div class="sheet" id="sheet">
     <div class="rules"><p class="count"><b id="cnt"></b><span>{t('条有证据', 'have evidence')}</span></p><ol id="rules"></ol></div>
     <div class="ev" id="ev" aria-live="polite"></div>

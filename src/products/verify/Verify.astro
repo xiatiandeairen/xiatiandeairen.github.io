@@ -7,18 +7,18 @@ const say = data.say;
 const C = 'c-todo/', scenes = [
   { name: t('打开', 'Open'), notes: [
     { id: 'why', side: 'l', b: t('“Open only”字太淡', '“Open only” too faint'), st: t('复核查出', 'Reviewer caught it'), ask: 1, s: t('对比度 3.8，要求 4.5', 'Contrast 3.8, needs 4.5'), at: 183, box: [24, 167, 95, 32, 16] },
-    { id: 'c-ui/row-done-look', side: 'r', b: t('做完的要划掉，看得清', 'Done but readable'), s: t('对比度 5.9，要求 4.5', 'Contrast 5.9, needs 4.5'), at: 256, box: [72, 238, 154, 36, 12] },
-    { id: C + 'done-strikethrough', side: 'l', b: t('几个平台要一个样', 'Same on all platforms'), st: t('等你定', 'Your call'), ask: 1, s: t('网页、安卓还是按钮', 'Web, Android differ'), at: 582, box: [31, 561, 42, 42, 21] },
+    { id: 'c-ui/row-done-look', side: 'r', b: t('做完的要划掉，看得清', 'Done items stay readable'), s: t('对比度 5.9，要求 4.5', 'Contrast 5.9, needs 4.5'), at: 256, box: [72, 238, 154, 36, 12] },
+    { id: C + 'done-strikethrough', side: 'l', b: t('几个平台的样子要一致', 'Same on all platforms'), st: t('等你定', 'Your call'), ask: 1, s: t('网页、安卓还是按钮', 'Web, Android differ'), at: 582, box: [31, 561, 42, 42, 21] },
     { id: C + 'done-survives-restart', side: 'r', b: t('关掉重开，一条不丢', 'Survives a restart'), s: t('有录屏，测试也过了', 'Recorded and tested'), at: 663, box: [16, 216, 370, 552, 24] }] },
   { name: t('勾掉', 'Check off'), notes: [
-    { id: 'T2', side: 'l', b: t('没做完的条数要对', 'Count stays right'), s: t('勾一条，少一条', 'Check one, one fewer'), at: 139, box: [24, 131, 60, 18, 8] },
-    { id: 'c-ui/row-done-look', side: 'r', b: t('做完的要划掉，看得清', 'Done but readable'), s: t('对比度 5.9，要求 4.5', 'Contrast 5.9, needs 4.5'), at: 337, box: [72, 319, 147, 36, 12] },
-    { id: 'c-ui/row-done-intent', side: 'r', b: t('点一条，别的不许变', 'Others stay put'), s: t('点之前、点之后对过', 'Compared before, after'), at: 582, box: [72, 564, 121, 36, 12] }] },
+    { id: 'T2', side: 'l', b: t('没做完的条数要算对', 'Open count is right'), s: t('勾一条，少一条', 'Check one, one fewer'), at: 139, box: [24, 131, 60, 18, 8] },
+    { id: 'c-ui/row-done-look', side: 'r', b: t('做完的要划掉，看得清', 'Done items stay readable'), s: t('对比度 5.9，要求 4.5', 'Contrast 5.9, needs 4.5'), at: 337, box: [72, 319, 147, 36, 12] },
+    { id: 'c-ui/row-done-intent', side: 'r', b: t('点一条，别的不许变', 'Tap one, only it changes'), s: t('点之前、点之后对过', 'Compared before, after'), at: 582, box: [72, 564, 121, 36, 12] }] },
   { name: t('滑动', 'Scroll'), notes: [
-    { id: C + 'first-use', side: 'r', b: t('空标题加不进去', 'No empty titles'), s: t('只有空格也不行', 'Spaces don’t count'), at: 805, box: [327, 779, 52, 52, 26] }] },
+    { id: C + 'first-use', side: 'r', b: t('第一次用，走得通', 'First use works'), s: t('空标题加不进去', 'No empty titles'), at: 805, box: [327, 779, 52, 52, 26] }] },
   { name: t('添加', 'Add'), notes: [
     { id: C + 'add-at-end', side: 'l', b: t('新加的排在最后', 'New items go last'), s: t('iOS、Android 都跑过', 'Ran on iOS, Android'), at: 432, box: [29, 411, 128, 42, 21] },
-    { id: C + 'first-use', side: 'r', b: t('空标题加不进去', 'No empty titles'), s: t('只有空格也不行', 'Spaces don’t count'), at: 511, box: [327, 485, 52, 52, 26] }] },
+    { id: C + 'first-use', side: 'r', b: t('第一次用，走得通', 'First use works'), s: t('空标题加不进去', 'No empty titles'), at: 511, box: [327, 485, 52, 52, 26] }] },
   { name: t('筛选', 'Filter'), notes: [
     { id: 'T2', side: 'l', b: t('点一下，只剩没做完的', 'Only open items left'), s: t('再点一下全回来', 'Tap again, all back'), at: 183, box: [24, 167, 95, 32, 16] },
     { id: 'T2', side: 'r', b: t('藏起来，不是删掉', 'Hidden, not deleted'), s: t('做完的还在', 'Done items still there'), at: 256, box: [72, 238, 147, 36, 12] }] },
@@ -26,7 +26,7 @@ const C = 'c-todo/', scenes = [
 const S = 258 / 402, Y = (y) => (11 + y * S).toFixed(1);
 const at = ([x, y, w, h, r]) => `left:${x / 4.02}%;top:${y / 8.74}%;width:${w / 4.02}%;height:${h / 8.74}%;border-radius:${r / w * 100}% / ${r / h * 100}%`;
 const cmd = 'brew install xiatiandeairen/tap/agent-verify';
-const means = [[t('扫一遍代码', 'Scan the code'), 'static', t('列表逻辑不许碰界面', 'List logic stays out of the UI')], [t('跑一个测试', 'Run a test'), 'test', t('没做完的条数要对', 'Count stays right')], [t('画出页面来量', 'Draw the page and measure'), 'render', t('做完的要划掉，看得清', 'Done but readable')], [t('在设备上走一遍', 'Walk through on a device'), 'device-flow', t('关掉重开，一条不丢', 'Survives a restart')], [t('照着改动逐句读', 'Read the change line by line'), 'spec-review', t('界面里不许另写一套规则', 'No rules of its own in the UI')], [t('像用户一样用一遍', 'Use it like a person'), 'e2e', t('第一次用，走得通', 'First use works')], [t('请你看', 'Ask you'), 'human', t('几个平台要一个样', 'Same on all platforms')]];
+const means = [[t('扫一遍代码', 'Scan the code'), 'static', t('列表逻辑不许碰界面', 'List logic stays out of the UI')], [t('跑一个测试', 'Run a test'), 'test', t('没做完的条数要算对', 'Open count is right')], [t('画出页面来量', 'Draw the page and measure'), 'render', t('做完的要划掉，看得清', 'Done items stay readable')], [t('在设备上走一遍', 'Walk through on a device'), 'device-flow', t('关掉重开，一条不丢', 'Survives a restart')], [t('照着改动逐句读', 'Read the change line by line'), 'spec-review', t('界面里不许另写一套规则', 'UI adds no rules of its own')], [t('像用户一样用一遍', 'Use it like a person'), 'e2e', t('第一次用，走得通', 'First use works')], [t('请你看', 'Ask you'), 'human', t('几个平台的样子要一致', 'Same on all platforms')]];
 ---
 <Base theme={{ 'data-tool': 'verify' }} translations={both('verify')} card={`/cards/agent-verify${en ? '-en' : ''}.png`} lang={lang} title="agent-verify" description={t('给 agent 定的规矩存进项目，每次交活都要逐条拿出证据，再由另一个 agent 复核。开源。', 'Rules you give your agent stay with the project. Every delivery needs evidence for each one, reviewed by another agent. Open source.')}>
   <style is:inline slot="head">@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>

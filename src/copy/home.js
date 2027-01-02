@@ -12,7 +12,7 @@ export const home = {
     nav: { more: (n) => `另外 ${n} 个工具`, upstream: '修过的项目', other: 'EN' },
     tools: {
       quay: { yell: '机器又没轮到我！', text: '编译排队，设备有借有还' },
-      build: { yell: '又要从头编？', text: '换了 worktree，也接着上次编' },
+      build: { yell: '又要从头编？', text: '换 worktree，接着上次编' },
       verify: { yell: '做完了！真的！', text: '拿得出证据，才算做完' },
     },
     more: { link: (n) => `还有 ${n} 个，各管一件 ↓`, heading: '另外几个，各管一件' },
@@ -155,7 +155,7 @@ export const home = {
     },
     upstream: {
       heading: ['When a dependency', 'breaks, I fix it'],
-      lede: (prs, repos) => `${prs} pull requests merged into ${repos} upstream projects. Here are three; pick one to see the change.`,
+      lede: (prs, repos) => `${prs} pull requests merged into ${repos} upstream projects. Pick one to see the change.`,
       all: (prs) => `All ${prs}`,
     },
     end: {
