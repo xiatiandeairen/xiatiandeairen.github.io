@@ -47,17 +47,29 @@ export function createEngine(canvas, palette) {
   let drawInputs = []; // [state]
   let current = 0;
 
-  /** Takes what `arrange` returns for each scene. They all have the same number of voxels, so each one always has somewhere to fly to. */
-  function setScenes(scenes) {
+  /** Takes what `arrange` returns for each scene. They all have the same number of voxels, so each one always has somewhere to fly to.
+   * `more`: the first scene is the one on screen, `extend`ed; its voxels fly on and the new ones join them. */
+  function setScenes(scenes, more = false) {
     targets.forEach((b) => gl.deleteBuffer(b));
     [...simulationInputs.flat(), ...drawInputs].forEach((v) => gl.deleteVertexArray(v));
     targets = scenes.map((scene) => buffer(gl, scene));
     const size = scenes[0].length / STRIDE;
     if (size !== count) {
-      count = size;
+      const start = scattered(scenes[0], size, table);
+      const next = [0, 1].map(() => buffer(gl, start, gl.DYNAMIC_COPY));
+      if (more) {
+        gl.bindBuffer(gl.COPY_READ_BUFFER, states[current]);
+        for (const state of next) {
+          gl.bindBuffer(gl.COPY_WRITE_BUFFER, state);
+          gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, 0, count * STATE * FLOAT);
+        }
+        // A buffer bound anywhere else cannot take what the simulation writes.
+        gl.bindBuffer(gl.COPY_READ_BUFFER, null);
+        gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
+      }
       states.forEach((b) => gl.deleteBuffer(b));
-      const start = scattered(scenes[0], count, table);
-      states = [0, 1].map(() => buffer(gl, start, gl.DYNAMIC_COPY));
+      states = next;
+      count = size;
     }
 
     simulationInputs = states.map((state) =>
@@ -149,6 +161,7 @@ export function createEngine(canvas, palette) {
 export function arrange(scene, size, salt) {
   const n = scene.length / STRIDE;
   // One number holds where a voxel sorts and, below that, which one it is: numbers sort far faster than a list with a comparison.
+  // They stay exact while x > −512 and (x + 538) · n < 2²⁸: about 380,000 voxels in a scene, where the fullest now has 110,000.
   const order = new Float64Array(n);
   for (let i = 0; i < n; i++) order[i] = Math.round((scene[i * STRIDE] + hash(i + salt) * 26 + 512) * 2 ** 25) * n + i;
   order.sort();
@@ -161,6 +174,20 @@ export function arrange(scene, size, salt) {
     if (slot === previous) out[to + 3] = 0;
     out[to + STRIDE - 1] = hash(i);
     previous = slot;
+  }
+  return out;
+}
+
+/** Adds voxels of size 0 to an arranged scene until there are `size`, on its right, and leaves the others where they are. */
+export function extend(arranged, size) {
+  const n = arranged.length / STRIDE;
+  const out = new Float32Array(size * STRIDE);
+  out.set(arranged);
+  for (let i = n; i < size; i++) {
+    const from = (n - 1 - ((size - 1 - i) % n)) * STRIDE;
+    out.set(arranged.subarray(from, from + STRIDE), i * STRIDE);
+    out[i * STRIDE + 3] = 0;
+    out[(i + 1) * STRIDE - 1] = hash(i);
   }
   return out;
 }

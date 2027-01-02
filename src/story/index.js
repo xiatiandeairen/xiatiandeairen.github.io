@@ -1,7 +1,7 @@
 // The director: turns scroll position into scene and progress, moves the camera, shows who is speaking.
 // Without WebGL2, with reduced motion, or after a graphics failure the page stays the still comic strip it is in HTML.
 import { theme } from '../lib/theme.js';
-import { arrange, createEngine } from './engine.js';
+import { arrange, createEngine, extend } from './engine.js';
 import { along, clamp, dot, lookAt, mix, multiply, normalize, perspective, project, smoothstep, sub } from './math.js';
 import { cameras, cues, DARK, LIGHT, sceneBuilders } from './stage.js';
 import { STRIDE } from './voxels.js';
@@ -56,7 +56,7 @@ export async function play() {
     const goOn = async () => (await nextTask(), mine === build);
     let shown = 0;
     function show(arranged) {
-      stats.voxels.textContent = engine.setScenes(arranged).toLocaleString('en');
+      stats.voxels.textContent = engine.setScenes(arranged, shown > 0).toLocaleString('en');
       loaded = shown = arranged.length;
       shots = cameras(portrait);
       // On the home page the cards stand in front of the scene, so the camera steps back.
@@ -78,9 +78,9 @@ export async function play() {
         if (!(await goOn())) return;
       }
     }
-    // Every scene gets as many voxels as the fullest one, which is the first unless the copy changes.
+    // Every scene gets as many voxels as the fullest one.
     const size = Math.max(...scenes.map((scene) => scene.length));
-    if (arranged[0]?.length !== size) arranged.length = 0;
+    if (shown && arranged[0].length < size) arranged[0] = extend(arranged[0], size / STRIDE);
     for (let i = arranged.length; i < scenes.length; i++) {
       arranged.push(arrange(scenes[i], size / STRIDE, i * 7));
       if (!(await goOn())) return;
